@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
@@ -40,5 +41,20 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->role === 'manajer';
+    }
+
+    public function pesananPelanggan(): HasMany
+    {
+        return $this->hasMany(Pesanan::class, 'pelanggan_id');
+    }
+
+    public function pesananKasir(): HasMany
+    {
+        return $this->hasMany(Pesanan::class, 'kasir_id');
+    }
+
+    public function stokMasuks(): HasMany
+    {
+        return $this->hasMany(StokMasuk::class, 'manajer_id');
     }
 }
