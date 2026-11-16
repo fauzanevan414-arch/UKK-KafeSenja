@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Menu extends Model
 {
     protected $fillable = [
+        'kode',
         'nama',
         'kategori',
         'harga_jual',

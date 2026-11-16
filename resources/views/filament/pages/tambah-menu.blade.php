@@ -1,4 +1,3 @@
-
 <x-filament-panels::page>
     <div class="max-w-4xl space-y-6">
 
@@ -12,150 +11,160 @@
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-6">
-            <form class="space-y-5">
+            <form wire:submit.prevent="simpan" class="space-y-5">
 
                 {{-- INFORMASI MENU --}}
                 <div>
-                    <label class="block font-medium mb-2">Nama Menu</label>
-                    <input type="text"
-                        placeholder="Contoh: Es Kopi Susu"
+                    <label class="mb-2 block font-medium">Nama Menu</label>
+                    <input type="text" wire:model="nama" placeholder="Contoh: Es Kopi Susu"
                         class="w-full rounded-lg border-gray-300 focus:border-[#70452F] focus:ring-[#70452F]">
+
+                    @error('nama')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
-                        <label class="block font-medium mb-2">Kategori Menu</label>
-                        <select class="w-full rounded-lg border-gray-300">
+                        <label class="mb-2 block font-medium">Kategori Menu</label>
+                        <select wire:model="kategori" class="w-full rounded-lg border-gray-300">
                             <option value="">Pilih kategori</option>
                             <option value="Minuman">Minuman</option>
                             <option value="Makanan">Makanan</option>
                         </select>
+
+                        @error('kategori')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
-                        <label class="block font-medium mb-2">Harga Jual (Rp)</label>
-                        <input type="number" min="0"
-                            placeholder="Contoh: 18000"
+                        <label class="mb-2 block font-medium">Harga Jual (Rp)</label>
+                        <input type="number" wire:model="harga_jual" min="0" placeholder="Contoh: 18000"
                             class="w-full rounded-lg border-gray-300">
+
+                        @error('harga_jual')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
                 <div>
-                    <label class="block font-medium mb-2">Status Menu</label>
-                    <select class="w-full rounded-lg border-gray-300">
+                    <label class="mb-2 block font-medium">Status Menu</label>
+                    <select wire:model="status_menu" class="w-full rounded-lg border-gray-300">
                         <option value="Aktif">Aktif</option>
                         <option value="Nonaktif">Nonaktif</option>
                         <option value="Habis">Habis</option>
                     </select>
+
+                    @error('status_menu')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- RESEP MENU --}}
-                <div
-                    class="border-t border-gray-200 pt-5"
-                    x-data="{
-                        bahanResep: [
-                            { bahan: '', takaran: '', satuan: '' }
-                        ]
-                    }"
-                >
-                    <h3 class="text-lg font-bold text-[#38261E]">
-                        Resep Menu
-                    </h3>
+                <div class="space-y-4 border-t border-gray-200 pt-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#38261E]">
+                            Resep Menu
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Tentukan bahan baku dan takaran untuk satu porsi menu.
+                        </p>
+                    </div>
 
-                    <p class="text-sm text-gray-500 mt-1">
-                        Tentukan bahan baku dan takaran untuk satu porsi menu.
-                    </p>
+                    @foreach ($resep as $index => $item)
+                        <div wire:key="resep-{{ $index }}" class="rounded-lg border border-gray-200 p-4">
 
-                    <template x-for="(item, index) in bahanResep" :key="index">
-                        <div class="mt-4 p-4 rounded-lg border border-gray-200">
-
-                            <div class="flex justify-between items-center mb-3">
-                                <span class="font-semibold text-[#38261E]"
-                                    x-text="'Bahan Resep ' + (index + 1)">
+                            <div class="mb-3 flex items-center justify-between">
+                                <span class="font-semibold text-[#38261E]">
+                                    Bahan Resep {{ $index + 1 }}
                                 </span>
 
-                                <button
-                                    type="button"
-                                    x-show="bahanResep.length > 1"
-                                    x-on:click="bahanResep.splice(index, 1)"
-                                    class="text-red-600 text-sm font-medium">
-                                    Hapus
-                                </button>
+                                @if (count($resep) > 1)
+                                    <button type="button" wire:click="hapusBahanResep({{ $index }})"
+                                        class="text-sm font-medium text-red-600">
+                                        Hapus
+                                    </button>
+                                @endif
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="block font-medium mb-2">
+                                    <label class="mb-2 block font-medium">
                                         Nama Bahan
                                     </label>
 
-                                    <select x-model="item.bahan"
+                                    <select wire:model="resep.{{ $index }}.bahan_id"
                                         class="w-full rounded-lg border-gray-300">
                                         <option value="">Pilih bahan</option>
-                                        <option value="Biji Kopi Arabika">Biji Kopi Arabika</option>
-                                        <option value="Susu UHT">Susu UHT</option>
-                                        <option value="Gula Aren">Gula Aren</option>
-                                        <option value="Gula Pasir">Gula Pasir</option>
+
+                                        @foreach ($this->bahan as $bahan)
+                                            <option value="{{ $bahan->id }}">
+                                                {{ $bahan->nama }}
+                                            </option>
+                                        @endforeach
                                     </select>
+
+                                    @error("resep.$index.bahan_id")
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
-                                    <label class="block font-medium mb-2">
+                                    <label class="mb-2 block font-medium">
                                         Takaran
                                     </label>
 
-                                    <input type="number"
-                                        min="0"
-                                        step="0.01"
-                                        x-model="item.takaran"
-                                        placeholder="Contoh: 15"
+                                    <input type="number" min="0" step="0.01"
+                                        wire:model="resep.{{ $index }}.takaran" placeholder="Contoh: 15"
                                         class="w-full rounded-lg border-gray-300">
+
+                                    @error("resep.$index.takaran")
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
-
-                                <div>
-                                    <label class="block font-medium mb-2">
-                                        Satuan
-                                    </label>
-
-                                    <select x-model="item.satuan"
-                                        class="w-full rounded-lg border-gray-300">
-                                        <option value="">Pilih satuan</option>
-                                        <option value="g">Gram (g)</option>
-                                        <option value="ml">Mililiter (ml)</option>
-                                        <option value="pcs">Pieces (pcs)</option>
-                                    </select>
-                                </div>
-
                             </div>
-                        </div>
-                    </template>
 
-                    <button
-                        type="button"
-                        x-on:click="bahanResep.push({
-                            bahan: '',
-                            takaran: '',
-                            satuan: ''
-                        })"
-                        class="mt-4 px-4 py-2 rounded-lg border border-[#70452F] text-[#70452F] font-medium hover:bg-[#F5EEE6]">
+                            <p class="mt-3 text-sm text-gray-500">
+                                Satuan:
+                                @php
+                                    $bahanTerpilih = $this->bahan->firstWhere('id', $item['bahan_id'] ?? null);
+                                @endphp
+
+                                <span class="font-semibold text-[#70452F]">
+                                    {{ $bahanTerpilih?->satuan_dasar ?? 'Pilih bahan terlebih dahulu' }}
+                                </span>
+                            </p>
+                        </div>
+                    @endforeach
+
+                    @error('resep')
+                        <p class="text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+
+                    <button type="button" wire:click="tambahBahanResep"
+                        class="rounded-lg border border-[#70452F] px-4 py-2 font-medium text-[#70452F] hover:bg-[#F5EEE6]">
                         + Tambah Bahan Resep
                     </button>
                 </div>
 
                 {{-- TOMBOL --}}
                 <div class="flex justify-end gap-3 border-t border-gray-200 pt-5">
-
                     <a href="{{ \App\Filament\Pages\MenuResep::getUrl() }}"
-                        class="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700">
+                        class="rounded-lg border border-gray-300 px-5 py-2.5 text-gray-700">
                         Batal
                     </a>
 
-                    <button type="button"
-                        class="px-5 py-2.5 rounded-lg bg-[#70452F] text-white font-semibold">
-                        Simpan Menu
+                    <button type="submit" wire:loading.attr="disabled"
+                        class="rounded-lg bg-[#70452F] px-5 py-2.5 font-semibold text-white disabled:opacity-50">
+                        <span wire:loading.remove wire:target="simpan">
+                            Simpan Menu
+                        </span>
+                        <span wire:loading wire:target="simpan">
+                            Menyimpan...
+                        </span>
                     </button>
-
                 </div>
 
             </form>

@@ -21,17 +21,23 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
                 <p class="text-sm text-gray-500">Total Pencatatan</p>
-                <h3 class="mt-2 text-3xl font-bold text-[#38261E]">12</h3>
+                <h3 class="mt-2 text-3xl font-bold text-[#38261E]">
+                    {{ $totalPencatatan }}
+                </h3>
             </div>
 
             <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
                 <p class="text-sm text-gray-500">Bahan Ditambahkan</p>
-                <h3 class="mt-2 text-3xl font-bold text-green-700">8</h3>
+                <h3 class="mt-2 text-3xl font-bold text-green-700">
+                    {{ $bahanDitambahkan }}
+                </h3>
             </div>
 
             <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
                 <p class="text-sm text-gray-500">Pencatatan Hari Ini</p>
-                <h3 class="mt-2 text-3xl font-bold text-[#70452F]">3</h3>
+                <h3 class="mt-2 text-3xl font-bold text-[#70452F]">
+                    {{ $pencatatanHariIni }}
+                </h3>
             </div>
         </div>
 
@@ -41,7 +47,7 @@
                     Daftar Riwayat Stok
                 </h3>
                 <p class="mt-1 text-sm text-gray-500">
-                    Data contoh pencatatan stok masuk.
+                    Data riwayat penambahan stok bahan baku.
                 </p>
             </div>
 
@@ -59,38 +65,45 @@
                     </thead>
 
                     <tbody class="divide-y divide-gray-100 text-gray-700">
-                        <tr>
-                            <td class="px-5 py-4">1</td>
-                            <td class="px-5 py-4">16 Nov 2026</td>
-                            <td class="px-5 py-4 font-medium">Susu UHT</td>
-                            <td class="px-5 py-4">5</td>
-                            <td class="px-5 py-4">Liter</td>
-                            <td class="px-5 py-4">Pembelian bahan</td>
-                        </tr>
+                        @forelse ($stokMasuk as $index => $item)
+                            <tr>
+                                <td class="px-5 py-4">
+                                    {{ $stokMasuk->firstItem() + $index }}
+                                </td>
 
-                        <tr>
-                            <td class="px-5 py-4">2</td>
-                            <td class="px-5 py-4">15 Nov 2026</td>
-                            <td class="px-5 py-4 font-medium">Biji Kopi Arabika</td>
-                            <td class="px-5 py-4">2</td>
-                            <td class="px-5 py-4">Kg</td>
-                            <td class="px-5 py-4">Pembelian bahan</td>
-                        </tr>
+                                <td class="px-5 py-4">
+                                    {{ \Carbon\Carbon::parse($item->tanggal)->format('d M Y') }}
+                                </td>
 
-                        <tr>
-                            <td class="px-5 py-4">3</td>
-                            <td class="px-5 py-4">14 Nov 2026</td>
-                            <td class="px-5 py-4 font-medium">Gula Aren</td>
-                            <td class="px-5 py-4">3</td>
-                            <td class="px-5 py-4">Kg</td>
-                            <td class="px-5 py-4">Penambahan persediaan</td>
-                        </tr>
+                                <td class="px-5 py-4 font-medium">
+                                    {{ $item->bahan?->nama ?? '-' }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    {{ number_format((float) $item->jumlah, 2, ',', '.') }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    {{ $item->bahan?->satuan_dasar ?? '-' }}
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    {{ $item->keterangan ?: '-' }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-5 py-8 text-center text-gray-500">
+                                    Belum ada riwayat stok masuk.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
 
-            <div class="border-t border-gray-200 px-5 py-4 text-xs text-gray-400">
-                Data hanya contoh untuk tampilan.
+            <div class="border-t border-gray-200 px-5 py-4">
+                {{ $stokMasuk->links() }}
             </div>
         </div>
 

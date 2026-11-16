@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Bahan extends Model
 {
     protected $fillable = [
+        'kode',
         'nama',
         'satuan_dasar',
         'stok',
