@@ -13,6 +13,10 @@ class DetailResep extends Model
         'takaran',
     ];
 
+    protected $casts = [
+        'takaran' => 'decimal:2',
+    ];
+
     public function menu(): BelongsTo
     {
         return $this->belongsTo(Menu::class);

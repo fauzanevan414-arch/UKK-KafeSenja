@@ -14,6 +14,11 @@ class DetailPesanan extends Model
         'harga_jual_saat_pesan',
     ];
 
+    protected $casts = [
+        'jumlah_porsi' => 'integer',
+        'harga_jual_saat_pesan' => 'decimal:2',
+    ];
+
     public function pesanan(): BelongsTo
     {
         return $this->belongsTo(Pesanan::class);

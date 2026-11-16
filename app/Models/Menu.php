@@ -9,8 +9,13 @@ class Menu extends Model
 {
     protected $fillable = [
         'nama',
+        'kategori',
         'harga_jual',
         'status_menu',
+    ];
+
+    protected $casts = [
+        'harga_jual' => 'decimal:2',
     ];
 
     public function detailReseps(): HasMany

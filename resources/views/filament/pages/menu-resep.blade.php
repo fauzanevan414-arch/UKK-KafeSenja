@@ -12,10 +12,12 @@
                 </p>
             </div>
 
-            <button type="button"
-                class="rounded-lg bg-[#70452F] px-4 py-2.5 text-sm font-semibold text-white">
+
+            <a href="{{ \App\Filament\Pages\TambahMenu::getUrl() }}"
+                class="px-5 py-3 rounded-lg bg-[#70452F] text-white font-semibold hover:bg-[#5B3828]">
                 + Tambah Menu
-            </button>
+            </a>
+
         </div>
 
         {{-- Ringkasan --}}

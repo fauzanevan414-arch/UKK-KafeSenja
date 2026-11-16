@@ -1,4 +1,3 @@
-
 <x-filament-panels::page>
     <div class="space-y-6">
 
@@ -14,15 +13,15 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
-                <button type="button"
-                    class="rounded-lg border border-[#70452F] px-4 py-2.5 text-sm font-semibold text-[#70452F]">
+                <a href="{{ \App\Filament\Pages\StokMasuk::getUrl() }}"
+                    class="px-5 py-3 rounded-lg border border-[#70452F] text-[#70452F] font-semibold hover:bg-[#F5EEE6]">
                     + Stok Masuk
-                </button>
+                </a>
 
-                <button type="button"
-                    class="rounded-lg bg-[#70452F] px-4 py-2.5 text-sm font-semibold text-white">
+                <a href="{{ \App\Filament\Pages\TambahBahan::getUrl() }}"
+                    class="px-5 py-3 rounded-lg bg-[#70452F] text-white font-semibold hover:bg-[#5B3828]">
                     + Tambah Bahan
-                </button>
+                </a>
             </div>
         </div>
 
@@ -73,7 +72,8 @@
         {{-- Tabel bahan --}}
         <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
 
-            <div class="flex flex-col gap-3 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div
+                class="flex flex-col gap-3 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h3 class="text-lg font-semibold text-[#38261E]">
                         Daftar Bahan Baku
@@ -83,11 +83,8 @@
                     </p>
                 </div>
 
-                <input
-                    type="text"
-                    placeholder="Cari bahan..."
-                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm sm:w-64"
-                >
+                <input type="text" placeholder="Cari bahan..."
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm sm:w-64">
             </div>
 
             <div class="overflow-x-auto">

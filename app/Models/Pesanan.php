@@ -25,6 +25,11 @@ class Pesanan extends Model
     {
         return [
             'dibuat_pada' => 'datetime',
+            'nomor_meja' => 'integer',
+            'subtotal' => 'decimal:2',
+            'service_charge' => 'decimal:2',
+            'pajak' => 'decimal:2',
+            'total' => 'decimal:2',
         ];
     }
 

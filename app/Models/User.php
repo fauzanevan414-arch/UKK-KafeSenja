@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser, HasName
     {
         return [
             'password' => 'hashed',
+            'wajib_ganti_password' => 'boolean',
         ];
     }
 

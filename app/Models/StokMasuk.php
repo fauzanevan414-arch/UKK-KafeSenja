@@ -12,12 +12,16 @@ class StokMasuk extends Model
         'manajer_id',
         'tanggal',
         'jumlah',
+        'harga_total',
+        'keterangan',
     ];
 
     protected function casts(): array
     {
         return [
             'tanggal' => 'date',
+            'jumlah' => 'decimal:2',
+            'harga_total' => 'decimal:2',
         ];
     }
 
