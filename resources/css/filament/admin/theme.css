@@ -13,6 +13,7 @@
 }
 
 
+
 /* Latar utama */
 .fi-body,
 .fi-main {
@@ -24,11 +25,12 @@
 .fi-topbar {
     background-color: #38261E;
     color: #EFE6D8;
+    border-bottom: 1px solid rgba(239, 230, 216, 0.12);
 }
 
-/* Nama kedai pada header */
 .fi-topbar .fi-logo,
-.fi-topbar .fi-brand {
+.fi-topbar .fi-brand,
+.fi-topbar .fi-icon {
     color: #EFE6D8;
 }
 
@@ -36,22 +38,41 @@
 .fi-sidebar,
 .fi-sidebar-header {
     background-color: #38261E;
+    border-color: rgba(239, 230, 216, 0.12);
 }
 
-/* Tulisan dan ikon sidebar */
+/* Area navigasi */
+.fi-sidebar-nav {
+    padding: 1rem;
+    gap: 0.5rem;
+}
+
+/* Setiap menu */
+.fi-sidebar .fi-sidebar-item-button {
+    border-radius: 0.65rem;
+    padding: 0.8rem 0.75rem;
+    transition: background-color 0.2s ease;
+}
+
+/* Tulisan dan ikon */
 .fi-sidebar .fi-sidebar-item-label,
 .fi-sidebar .fi-icon {
     color: #EFE6D8;
 }
 
-/* Menu aktif */
-.fi-sidebar-item-active .fi-sidebar-item-button {
-    background-color: #EFE6D8;
+/* Hover menu */
+.fi-sidebar .fi-sidebar-item-button:hover {
+    background-color: rgba(154, 114, 85, 0.35);
 }
 
-.fi-sidebar-item-active .fi-sidebar-item-label,
-.fi-sidebar-item-active .fi-icon {
-    color: #38261E;
+/* Menu aktif */
+.fi-sidebar .fi-sidebar-item-active .fi-sidebar-item-button {
+    background-color: #70452F;
+}
+
+.fi-sidebar .fi-sidebar-item-active .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-item-active .fi-icon {
+    color: #FFFFFF;
 }
 
 /* Judul halaman */
@@ -69,7 +90,6 @@
 
 /* Teks umum */
 .fi-main,
-.fi-main p,
-.fi-main span {
+.fi-main p {
     color: #38261E;
 }
