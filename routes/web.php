@@ -1,13 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KasirController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
 Route::prefix('kasir')->name('kasir.')->group(function () {
-    Route::view('/', 'kasir.pesanan-buat')->name('pesanan.buat');
+    Route::get('/', [KasirController::class, 'buatPesanan'])
+        ->name('pesanan.buat');
 
     Route::view('/pesanan', 'kasir.pesanan-daftar')->name('pesanan.daftar');
 
