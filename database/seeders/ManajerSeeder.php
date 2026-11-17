@@ -14,7 +14,7 @@ class ManajerSeeder extends Seeder
     {
         User::create([
             'username' => 'manajer',
-            'password' => 'Manajer123',
+            'password' => 'Manajer23',
             'role' => 'manajer',
             'phone' => null,
         ]);

@@ -1,0 +1,153 @@
+
+.register-content {
+  --background: #faf8f4;
+}
+
+.register-container {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 22px;
+}
+
+.register-brand {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.register-logo {
+  width: 65px;
+  height: 65px;
+  background: #70452f;
+  color: #faf8f4;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0 auto 12px;
+}
+
+.register-brand h1 {
+  color: #38261e;
+  font-size: 23px;
+  margin: 0 0 7px;
+}
+
+.register-brand p {
+  color: #9a7255;
+  font-size: 13px;
+  margin: 0;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  padding: 27px 23px;
+  border-radius: 22px;
+  box-shadow: 0 8px 30px rgba(56, 38, 30, 0.08);
+}
+
+.register-card h2 {
+  color: #38261e;
+  font-size: 23px;
+  margin: 0 0 8px;
+}
+
+.register-description {
+  color: #8b817a;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.register-input {
+  --background: #fff;
+  --border-color: #e5ddd5;
+  --border-radius: 12px;
+  --highlight-color-focused: #70452f;
+  --color: #38261e;
+  min-height: 55px;
+  font-size: 14px;
+}
+
+.register-button {
+  --background: #70452f;
+  --background-activated: #38261e;
+  --border-radius: 12px;
+  --box-shadow: none;
+  height: 49px;
+  color: white;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.register-login {
+  text-align: center;
+  color: #8b817a;
+  font-size: 13px;
+  margin-top: 24px;
+}
+
+.register-login span {
+  color: #70452f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-footer {
+  color: #b0a69d;
+  font-size: 11px;
+  margin-top: 22px;
+}
+
+@media (min-width: 600px) {
+  .register-card {
+    padding: 32px;
+  }
+}
+
+
+.register-input {
+  --background: #ffffff;
+  --border-color: #e8ddd2;
+  --border-radius: 10px;
+  --border-width: 1px;
+  --border-style: solid;
+  --highlight-color-focused: #70452f;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.register-password-wrapper {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.register-password-wrapper .register-input {
+  --padding-end: 45px;
+  margin-bottom: 0;
+}
+
+.register-password-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  border: none;
+  background: transparent;
+  color: #70452f;
+  font-size: 21px;
+  cursor: pointer;
+}

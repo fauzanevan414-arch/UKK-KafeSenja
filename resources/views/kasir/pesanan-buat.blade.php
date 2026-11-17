@@ -45,10 +45,13 @@
                                     Rp{{ number_format((float) $menu->harga_jual, 0, ',', '.') }}
                                 </span>
 
-                                <button type="button"
-                                    class="rounded-lg bg-[#70452F] px-4 py-2 text-sm font-medium text-white hover:bg-[#38261E]">
-                                    + Tambah
-                                </button>
+                                <form action="{{ route('kasir.menu.tambah', $menu->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit"
+                                        class="rounded-lg bg-[#70452F] px-4 py-2 text-sm font-medium text-white hover:bg-[#38261E]">
+                                        + Tambah
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     @empty
@@ -102,6 +105,8 @@
                 @endif
             </div>
 
+
+
             {{-- RINGKASAN PESANAN --}}
             <div>
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -109,31 +114,104 @@
                         Ringkasan Pesanan
                     </h2>
 
+                    {{-- NOTIFIKASI --}}
+                    @if (session('success'))
+                        <div class="mt-4 rounded-lg bg-green-100 p-3 text-sm text-green-700">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="mt-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="mt-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+                            <ul class="list-inside list-disc">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div class="mt-5 space-y-4">
+
+                        {{-- NOMOR MEJA --}}
                         <div>
                             <label class="mb-2 block text-sm font-medium">
                                 Nomor Meja
                             </label>
-                            <select class="w-full rounded-lg border-gray-300 text-sm">
-                                <option>Pilih Meja</option>
+
+                            <select name="nomor_meja" form="form-pesanan" required
+                                class="w-full rounded-lg border-gray-300 text-sm">
+                                <option value="">Pilih Meja</option>
                                 @foreach (range(1, 10) as $meja)
-                                    <option>Meja {{ $meja }}</option>
+                                    <option value="{{ $meja }}">
+                                        Meja {{ $meja }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
 
+                        {{-- DETAIL MENU --}}
                         <div class="border-t border-gray-200 pt-4">
                             <p class="mb-3 text-sm font-semibold">Detail Menu</p>
 
-                            <div class="flex justify-between text-sm">
-                                <span>Kopi Susu Senja × 1</span>
-                                <span>Rp18.000</span>
-                            </div>
-                            <p class="mt-2 text-xs text-gray-400">
-                                Contoh tampilan pesanan
-                            </p>
+                            @forelse ($keranjang as $item)
+                                <div class="border-b border-gray-100 py-3">
+                                    <div class="flex justify-between gap-2 text-sm">
+                                        <span class="font-medium text-[#38261E]">
+                                            {{ $item['nama'] }}
+                                        </span>
+
+                                        <span>
+                                            Rp{{ number_format($item['harga'] * $item['jumlah'], 0, ',', '.') }}
+                                        </span>
+                                    </div>
+
+                                    <div class="mt-2 flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <form action="{{ route('kasir.menu.ubah-jumlah', $item['id']) }}"
+                                                method="POST">
+                                                @csrf
+                                                <input type="hidden" name="aksi" value="kurang">
+                                                <button type="submit" class="rounded border px-2 text-[#70452F]">
+                                                    −
+                                                </button>
+                                            </form>
+
+                                            <span class="text-sm">{{ $item['jumlah'] }}</span>
+
+                                            <form action="{{ route('kasir.menu.ubah-jumlah', $item['id']) }}"
+                                                method="POST">
+                                                @csrf
+                                                <input type="hidden" name="aksi" value="tambah">
+                                                <button type="submit" class="rounded border px-2 text-[#70452F]">
+                                                    +
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        <form action="{{ route('kasir.menu.hapus', $item['id']) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs text-red-600">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="py-4 text-sm text-gray-400">
+                                    Belum ada menu yang dipilih.
+                                </p>
+                            @endforelse
                         </div>
 
+                        {{-- METODE PEMBAYARAN --}}
                         <div class="border-t border-gray-200 pt-4">
                             <label class="mb-3 block text-sm font-medium">
                                 Metode Pembayaran
@@ -141,43 +219,56 @@
 
                             <div class="space-y-3 text-sm">
                                 <label class="flex items-center gap-2">
-                                    <input type="radio" name="metode" checked>
+                                    <input type="radio" name="metode_pembayaran" form="form-pesanan" value="Tunai"
+                                        checked>
                                     Tunai
                                 </label>
+
                                 <label class="flex items-center gap-2">
-                                    <input type="radio" name="metode">
+                                    <input type="radio" name="metode_pembayaran" form="form-pesanan" value="QRIS">
                                     QRIS
                                 </label>
                             </div>
                         </div>
 
-                        <div class="border-t border-gray-200 pt-4">
-                            <div class="flex justify-between text-sm">
+                        {{-- TOTAL --}}
+                        <div class="space-y-3 border-t border-gray-200 pt-4 text-sm">
+                            <div class="flex justify-between">
                                 <span>Subtotal</span>
-                                <span>Rp18.000</span>
-                            </div>
-                            <div class="mt-2 flex justify-between text-sm">
-                                <span>Service Charge</span>
-                                <span>Rp900</span>
-                            </div>
-                            <div class="mt-2 flex justify-between text-sm">
-                                <span>Pajak</span>
-                                <span>Rp1.890</span>
+                                <span>Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
                             </div>
 
-                            <div class="mt-4 flex justify-between border-t pt-4 font-bold text-[#38261E]">
+                            <div class="flex justify-between">
+                                <span>Service Charge (5%)</span>
+                                <span>Rp{{ number_format($service, 0, ',', '.') }}</span>
+                            </div>
+
+                            <div class="flex justify-between">
+                                <span>Pajak (10%)</span>
+                                <span>Rp{{ number_format($pajak, 0, ',', '.') }}</span>
+                            </div>
+
+                            <div class="flex justify-between border-t pt-4 text-base font-bold text-[#38261E]">
                                 <span>Total</span>
-                                <span>Rp20.790</span>
+                                <span>Rp{{ number_format($total, 0, ',', '.') }}</span>
                             </div>
                         </div>
 
-                        <button type="button"
-                            class="w-full rounded-lg bg-[#70452F] py-3 font-semibold text-white hover:bg-[#38261E]">
+                        {{-- FORM CHECKOUT --}}
+                        <form id="form-pesanan" action="{{ route('kasir.pesanan.proses') }}" method="POST">
+                            @csrf
+                        </form>
+
+                        <button type="submit" form="form-pesanan" {{ empty($keranjang) ? 'disabled' : '' }}
+                            class="w-full rounded-lg py-3 font-semibold text-white
+                {{ empty($keranjang) ? 'cursor-not-allowed bg-gray-300' : 'bg-[#70452F] hover:bg-[#38261E]' }}">
                             Proses Pesanan
                         </button>
+
                     </div>
                 </div>
             </div>
+
 
         </div>
     </div>

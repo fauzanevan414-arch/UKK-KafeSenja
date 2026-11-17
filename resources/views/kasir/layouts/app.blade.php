@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,22 +21,36 @@
 
             <nav class="space-y-2 p-4">
                 <a href="{{ route('kasir.pesanan.buat') }}"
-                   class="block rounded-lg px-4 py-3 hover:bg-white/10
+                    class="block rounded-lg px-4 py-3 hover:bg-white/10
                    {{ request()->routeIs('kasir.pesanan.buat') ? 'bg-white/10' : '' }}">
                     Buat Pesanan
                 </a>
 
                 <a href="{{ route('kasir.pesanan.daftar') }}"
-                   class="block rounded-lg px-4 py-3 hover:bg-white/10
+                    class="block rounded-lg px-4 py-3 hover:bg-white/10
                    {{ request()->routeIs('kasir.pesanan.daftar') ? 'bg-white/10' : '' }}">
                     Daftar Pesanan
                 </a>
 
                 <a href="{{ route('kasir.reset-password') }}"
-                   class="block rounded-lg px-4 py-3 hover:bg-white/10
+                    class="block rounded-lg px-4 py-3 hover:bg-white/10
                    {{ request()->routeIs('kasir.reset-password') ? 'bg-white/10' : '' }}">
                     Reset Password Pelanggan
                 </a>
+
+                <a href="{{ route('kasir.ganti-password') }}"
+                    class="block rounded-lg px-4 py-3 hover:bg-white/10 {{ request()->routeIs('kasir.ganti-password') ? 'bg-white/10' : '' }}">
+                    Ganti Password Kasir
+                </a>
+
+                <form action="{{ route('kasir.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+                        Logout
+                    </button>
+                </form>
+
             </nav>
         </aside>
 
@@ -49,7 +63,8 @@
                     <p class="font-semibold text-[#38261E]">@yield('breadcrumb')</p>
                 </div>
 
-                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#38261E] font-semibold text-white">
+                <div
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-[#38261E] font-semibold text-white">
                     K
                 </div>
             </header>
@@ -62,4 +77,5 @@
     </div>
 
 </body>
+
 </html>
