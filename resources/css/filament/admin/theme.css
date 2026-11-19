@@ -94,3 +94,97 @@
     color: #38261E;
 }
 
+/* Tombol Login Filament */
+.fi-simple-main button[type="submit"],
+.fi-simple-main form button.fi-btn {
+    background: #7e3916 !important;
+    background-color: #4d2916 !important;
+    color: #FFFFFF !important;
+    border-color: #70452F !important;
+}
+
+/* Hover */
+.fi-simple-main button[type="submit"]:hover,
+.fi-simple-main form button.fi-btn:hover {
+    background: #45210f !important;
+    background-color: #45210f !important;
+    border-color: #38261E !important;
+}
+
+/* Hilangkan aksen oranye pada input login */
+.fi-simple-main input,
+.fi-simple-main input:focus,
+.fi-simple-main input:focus-visible {
+    border-color: #D8C9BA !important;
+    outline: none !important;
+    --tw-ring-color: #70452F !important;
+    --tw-ring-offset-color: #FAF8F4 !important;
+    box-shadow: none !important;
+}
+
+/* Border cokelat ketika input aktif */
+.fi-simple-main .fi-input-wrp:focus-within {
+    border-color: #70452F !important;
+    --tw-ring-color: #70452F !important;
+    box-shadow: 0 0 0 1px #70452F !important;
+}
+
+/* Aksen checkbox */
+.fi-simple-main input[type="checkbox"] {
+    accent-color: #70452F !important;
+}
+
+/* Memperbaiki tampilan dropdown */
+select,
+select option {
+    color-scheme: light !important;
+    background-color: #FFFFFF !important;
+    color: #38261E !important;
+}
+
+/* Tampilan dropdown saat dipilih */
+select:focus {
+    border-color: #70452F !important;
+    outline-color: #70452F !important;
+}
+
+/* Warna pilihan dropdown */
+select option:checked {
+    background-color: #EFE6D8 !important;
+    color: #38261E !important;
+}
+/* Panel Login Cokelat */
+.fi-simple-main {
+    background-color: #70452F !important;
+    color: #FFFFFF !important;
+    border: 1px solid #9A7255 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 24px rgba(56, 38, 30, 0.15) !important;
+}
+
+/* Teks Login */
+.fi-simple-main h1,
+.fi-simple-main h2,
+.fi-simple-main label,
+.fi-simple-main p {
+    color: #FFFFFF !important;
+}
+
+/* Input Login */
+.fi-simple-main input {
+    background-color: #FAF8F4 !important;
+    color: #38261E !important;
+    border-color: #B99A80 !important;
+}
+
+/* Fokus Input */
+.fi-simple-main .fi-input-wrp:focus-within {
+    border-color: #EFE6D8 !important;
+    box-shadow: 0 0 0 1px #EFE6D8 !important;
+}
+
+/* Tombol Login */
+.fi-simple-main button[type="submit"] {
+    background-color: #38261E !important;
+    color: #FFFFFF !important;
+}

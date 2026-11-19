@@ -11,12 +11,157 @@
                     Kelola daftar menu dan komposisi resep Kedai Kopi Senja.
                 </p>
             </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" wire:click="openImportMenuModal"
+                    class="rounded-lg border border-[#70452F] px-5 py-3 font-semibold text-[#70452F] hover:bg-[#EFE6D8]">
+                    + Impor Menu
+                </button>
 
-            <a href="{{ \App\Filament\Pages\TambahMenu::getUrl() }}"
-                class="rounded-lg bg-[#70452F] px-5 py-3 font-semibold text-white hover:bg-[#5B3828]">
-                + Tambah Menu
-            </a>
+                <button type="button" wire:click="openImportResepModal"
+                    class="rounded-lg border border-[#70452F] px-5 py-3 font-semibold text-[#70452F] hover:bg-[#EFE6D8]">
+                    + Impor Resep
+                </button>
+
+                <a href="{{ \App\Filament\Pages\TambahMenu::getUrl() }}"
+                    class="rounded-lg bg-[#70452F] px-5 py-3 font-semibold text-white hover:bg-[#5B3828]">
+                    + Tambah Menu
+                </a>
+            </div>
         </div>
+
+        {{-- Modal Impor Menu --}}
+        @if ($showImportMenuModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                <div class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl">
+
+                    <div class="mb-5 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-[#38261E]">Impor Data Menu</h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Pilih file menu dan kategori.
+                            </p>
+                        </div>
+
+                        <button type="button" wire:click="closeImportMenuModal"
+                            class="text-2xl text-gray-500">&times;</button>
+                    </div>
+
+                    <form wire:submit.prevent="importMenu" class="space-y-5">
+
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold">File menu.csv</label>
+                            <input type="file" wire:model="fileMenu" accept=".csv"
+                                class="w-full rounded-lg border border-gray-300 p-3">
+
+                            @if ($fileMenu)
+                                <p class="mt-2 text-sm text-green-700">
+                                    {{ $fileMenu->getClientOriginalName() }}
+                                </p>
+                            @endif
+
+                            @error('fileMenu')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold">
+                                File master_kategori_menu.csv
+                            </label>
+                            <input type="file" wire:model="fileKategori" accept=".csv"
+                                class="w-full rounded-lg border border-gray-300 p-3">
+
+                            @if ($fileKategori)
+                                <p class="mt-2 text-sm text-green-700">
+                                    {{ $fileKategori->getClientOriginalName() }}
+                                </p>
+                            @endif
+
+                            @error('fileKategori')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex justify-end gap-3 border-t pt-4">
+                            <button type="button" wire:click="closeImportMenuModal"
+                                class="rounded-lg border px-4 py-2">
+                                Batal
+                            </button>
+
+                            <button type="submit" wire:loading.attr="disabled"
+                                class="rounded-lg bg-[#70452F] px-5 py-2 font-semibold text-white">
+                                <span wire:loading.remove wire:target="importMenu">
+                                    Impor Sekarang
+                                </span>
+                                <span wire:loading wire:target="importMenu">
+                                    Mengimpor...
+                                </span>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        @endif
+
+
+        {{-- Modal Impor Resep --}}
+        @if ($showImportResepModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                <div class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl">
+
+                    <div class="mb-5 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-[#38261E]">Impor Data Resep</h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Pilih file resep.csv.
+                            </p>
+                        </div>
+
+                        <button type="button" wire:click="closeImportResepModal"
+                            class="text-2xl text-gray-500">&times;</button>
+                    </div>
+
+                    <form wire:submit.prevent="importResep" class="space-y-5">
+
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold">File resep.csv</label>
+                            <input type="file" wire:model="fileResep" accept=".csv"
+                                class="w-full rounded-lg border border-gray-300 p-3">
+
+                            @if ($fileResep)
+                                <p class="mt-2 text-sm text-green-700">
+                                    {{ $fileResep->getClientOriginalName() }}
+                                </p>
+                            @endif
+
+                            @error('fileResep')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="flex justify-end gap-3 border-t pt-4">
+                            <button type="button" wire:click="closeImportResepModal"
+                                class="rounded-lg border px-4 py-2">
+                                Batal
+                            </button>
+
+                            <button type="submit" wire:loading.attr="disabled"
+                                class="rounded-lg bg-[#70452F] px-5 py-2 font-semibold text-white">
+                                <span wire:loading.remove wire:target="importResep">
+                                    Impor Sekarang
+                                </span>
+
+                                <span wire:loading wire:target="importResep">
+                                    Mengimpor...
+                                </span>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        @endif
 
         {{-- Ringkasan --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

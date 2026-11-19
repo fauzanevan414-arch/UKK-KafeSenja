@@ -31,4 +31,5 @@ class Login extends BaseLogin
             'password' => $data['password'],
         ];
     }
+    
 }

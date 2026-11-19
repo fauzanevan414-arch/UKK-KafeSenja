@@ -5,9 +5,46 @@ namespace App\Filament\Pages;
 use App\Models\Menu;
 use Filament\Pages\Page;
 use Filament\Notifications\Notification;
+use Livewire\WithFileUploads;
+use App\Models\Bahan;
+use App\Models\DetailResep;
+use Illuminate\Support\Facades\DB;
 
 class MenuResep extends Page
 {
+    use WithFileUploads;
+
+    public bool $showImportMenuModal = false;
+    public bool $showImportResepModal = false;
+
+    public $fileMenu = null;
+    public $fileKategori = null;
+    public $fileResep = null;
+
+    public function openImportMenuModal(): void
+    {
+        $this->reset(['fileMenu', 'fileKategori']);
+        $this->showImportMenuModal = true;
+    }
+
+    public function closeImportMenuModal(): void
+    {
+        $this->showImportMenuModal = false;
+        $this->reset(['fileMenu', 'fileKategori']);
+    }
+
+    public function openImportResepModal(): void
+    {
+        $this->reset(['fileResep']);
+        $this->showImportResepModal = true;
+    }
+
+    public function closeImportResepModal(): void
+    {
+        $this->showImportResepModal = false;
+        $this->reset(['fileResep']);
+    }
+
     protected string $view = 'filament.pages.menu-resep';
 
     public string $search = '';
@@ -59,6 +96,152 @@ class MenuResep extends Page
         ];
     }
 
+    public function importMenu(): void
+    {
+        $this->validate([
+            'fileMenu' => 'required|file|mimes:csv,txt|max:5120',
+            'fileKategori' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $kategori = $this->readCsv($this->fileKategori->getRealPath());
+        $dataMenu = $this->readCsv($this->fileMenu->getRealPath());
+
+        // Ambil nama kategori dari file master
+        $daftarKategori = [];
+
+        foreach ($kategori as $row) {
+            $daftarKategori[] = trim($row['nama_kategori']);
+        }
+
+        $jumlahBerhasil = 0;
+        $dilewati = 0;
+
+        DB::transaction(function () use ($dataMenu, $daftarKategori, &$jumlahBerhasil, &$dilewati) {
+            foreach ($dataMenu as $row) {
+                $kode = trim($row['kode']);
+                $nama = trim($row['nama_menu']);
+                $kategori = trim($row['kategori']);
+                $harga = (float) $row['harga_jual'];
+
+                if (!in_array($kategori, $daftarKategori)) {
+                    throw new \RuntimeException("Kategori {$kategori} tidak ditemukan.");
+                }
+
+                // Lewati menu yang sudah ada
+                if (Menu::where('kode', $kode)->exists()) {
+                    $dilewati++;
+                    continue;
+                }
+
+                Menu::create([
+                    'kode' => $kode,
+                    'nama' => $nama,
+                    'kategori' => $kategori,
+                    'harga_jual' => $harga,
+                    'status_menu' => 'Aktif',
+                ]);
+
+                $jumlahBerhasil++;
+            }
+        });
+
+        $this->closeImportMenuModal();
+
+        Notification::make()
+            ->title('Impor menu berhasil')
+            ->body("{$jumlahBerhasil} menu ditambahkan, {$dilewati} menu dilewati.")
+            ->success()
+            ->send();
+    }
+
+
+    public function importResep(): void
+    {
+        $this->validate([
+            'fileResep' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $dataResep = $this->readCsv($this->fileResep->getRealPath());
+
+        $berhasil = 0;
+        $dilewati = 0;
+
+        DB::transaction(function () use ($dataResep, &$berhasil, &$dilewati) {
+            foreach ($dataResep as $row) {
+                $kodeMenu = trim($row['kode_menu']);
+                $namaBahan = trim($row['nama_bahan']);
+                $takaran = $row['takaran'];
+                $satuan = strtolower(trim($row['satuan']));
+
+                if (!is_numeric($takaran) || (float) $takaran <= 0) {
+                    $dilewati++;
+                    continue;
+                }
+
+                $takaran = (float) $takaran;
+
+                // Cari menu berdasarkan kode
+                $menu = Menu::where('kode', $kodeMenu)->first();
+
+                if (!$menu) {
+                    $dilewati++;
+                    continue;
+                }
+
+                // Samakan penulisan nama bahan
+                if (strtolower($namaBahan) == 'biji kopi arabica') {
+                    $namaBahan = 'Biji kopi arabika';
+                }
+
+                // Cari bahan berdasarkan nama
+                $bahan = Bahan::whereRaw(
+                    'LOWER(nama) = ?',
+                    [strtolower($namaBahan)]
+                )->first();
+
+                if (!$bahan) {
+                    $dilewati++;
+                    continue;
+                }
+
+                // Periksa satuan
+                if ($satuan != $bahan->satuan_dasar) {
+                    $dilewati++;
+                    continue;
+                }
+
+                // Lewati resep yang sudah ada
+                $sudahAda = DetailResep::where('menu_id', $menu->id)
+                    ->where('bahan_id', $bahan->id)
+                    ->exists();
+
+                if ($sudahAda) {
+                    $dilewati++;
+                    continue;
+                }
+
+                DetailResep::create([
+                    'menu_id' => $menu->id,
+                    'bahan_id' => $bahan->id,
+                    'takaran' => $takaran,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+
+                ]);
+
+                $berhasil++;
+            }
+        });
+
+        $this->closeImportResepModal();
+
+        Notification::make()
+            ->title('Impor resep berhasil')
+            ->body("{$berhasil} resep ditambahkan, {$dilewati} data dilewati.")
+            ->success()
+            ->send();
+    }
+
     private function cekKetersediaan(Menu $menu): string
     {
         if ($menu->status_menu !== 'Aktif') {
@@ -105,5 +288,36 @@ class MenuResep extends Page
     public function previousPage(): void
     {
         $this->halaman = max(1, $this->halaman - 1);
+    }
+
+    private function readCsv(string $path): array
+    {
+        $handle = fopen($path, 'r');
+
+        if (!$handle) {
+            throw new \RuntimeException('File CSV tidak dapat dibaca.');
+        }
+
+        $header = fgetcsv($handle);
+
+        if (!$header) {
+            fclose($handle);
+            throw new \RuntimeException('Header CSV tidak ditemukan.');
+        }
+
+        $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
+
+        $header = array_map('trim', $header);
+        $hasil = [];
+
+        while (($data = fgetcsv($handle)) !== false) {
+            if (count($data) == count($header)) {
+                $hasil[] = array_combine($header, $data);
+            }
+        }
+
+        fclose($handle);
+
+        return $hasil;
     }
 }

@@ -13,6 +13,10 @@
             </div>
 
             <div class="flex flex-wrap gap-2">
+                <button type="button" wire:click="openImportModal"
+                    class="px-5 py-3 rounded-lg border border-[#70452F] text-[#70452F] font-semibold hover:bg-[#F5EEE6]">
+                    + Impor Bahan
+                </button>
                 <a href="{{ \App\Filament\Pages\StokMasuk::getUrl() }}"
                     class="px-5 py-3 rounded-lg border border-[#70452F] text-[#70452F] font-semibold hover:bg-[#F5EEE6]">
                     + Stok Masuk
@@ -24,6 +28,91 @@
                 </a>
             </div>
         </div>
+
+        {{-- Modal Impor Bahan --}}
+        @if ($showImportModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                <div class="w-full max-w-xl rounded-xl bg-white p-6 shadow-xl">
+
+                    <div class="mb-5 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-[#38261E]">
+                                Impor Data Bahan
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Pilih dua file CSV berikut.
+                            </p>
+                        </div>
+
+                        <button type="button" wire:click="closeImportModal" class="text-2xl text-gray-500">
+                            &times;
+                        </button>
+                    </div>
+
+                    <form wire:submit="importBahan" class="space-y-5">
+
+                        {{-- File bahan --}}
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold">
+                                File bahan.csv
+                            </label>
+
+                            <input type="file" wire:model="fileBahan" accept=".csv"
+                                class="w-full rounded-lg border border-gray-300 p-3">
+
+                            @if ($fileBahan)
+                                <p class="mt-2 text-sm text-green-700">
+                                    {{ $fileBahan->getClientOriginalName() }}
+                                </p>
+                            @endif
+
+                            @error('fileBahan')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- File stok demo --}}
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold">
+                                File seed_stok_demo.csv
+                            </label>
+
+                            <input type="file" wire:model="fileStokDemo" accept=".csv"
+                                class="w-full rounded-lg border border-gray-300 p-3">
+
+                            @if ($fileStokDemo)
+                                <p class="mt-2 text-sm text-green-700">
+                                    {{ $fileStokDemo->getClientOriginalName() }}
+                                </p>
+                            @endif
+
+                            @error('fileStokDemo')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Tombol --}}
+                        <div class="flex justify-end gap-3 border-t pt-4">
+                            <button type="button" wire:click="closeImportModal" class="rounded-lg border px-4 py-2">
+                                Batal
+                            </button>
+
+                            <button type="submit" wire:loading.attr="disabled"
+                                class="rounded-lg bg-[#70452F] px-5 py-2 font-semibold text-white">
+                                <span wire:loading.remove wire:target="importBahan">
+                                    Impor Sekarang
+                                </span>
+
+                                <span wire:loading wire:target="importBahan">
+                                    Mengimpor...
+                                </span>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        @endif
 
         {{-- Ringkasan --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
