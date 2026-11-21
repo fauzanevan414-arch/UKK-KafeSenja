@@ -17,6 +17,17 @@
                     class="px-5 py-3 rounded-lg border border-[#70452F] text-[#70452F] font-semibold hover:bg-[#F5EEE6]">
                     + Impor Bahan
                 </button>
+                <button type="button" wire:click="sinkronisasiSupplier" wire:loading.attr="disabled"
+                    class="px-5 py-3 rounded-lg border border-green-700 text-green-700 font-semibold hover:bg-green-50">
+
+                    <span wire:loading.remove wire:target="sinkronisasiSupplier">
+                        ↻ Sinkronisasi Supplier
+                    </span>
+
+                    <span wire:loading wire:target="sinkronisasiSupplier">
+                        Menyinkronkan...
+                    </span>
+                </button>
                 <a href="{{ \App\Filament\Pages\StokMasuk::getUrl() }}"
                     class="px-5 py-3 rounded-lg border border-[#70452F] text-[#70452F] font-semibold hover:bg-[#F5EEE6]">
                     + Stok Masuk
@@ -188,6 +199,7 @@
                             <th class="px-5 py-4">Satuan</th>
                             <th class="px-5 py-4">Stok Minimum</th>
                             <th class="px-5 py-4">Harga/Satuan</th>
+                            <th class="px-5 py-4">Tanggal Update Harga</th>
                             <th class="px-5 py-4">Status</th>
                             <th class="px-5 py-4 text-center">Aksi</th>
                         </tr>
@@ -213,6 +225,13 @@
                                         -
                                     @endif
                                 </td>
+                                </td>
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    @if ($item->harga_diperbarui_pada)
+                                        {{ $item->harga_diperbarui_pada->format('d-m-Y') }}
+                                    @else
+                                        <span class="text-gray-400">Belum diperbarui</span>
+                                    @endif
                                 <td class="px-5 py-4">
                                     @if ($item->stok <= 0)
                                         <span
@@ -243,7 +262,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="px-5 py-8 text-center text-gray-500">
+                                <td colspan="10" class="px-5 py-8 text-center text-gray-500">
                                     Tidak ada bahan yang ditemukan.
                                 </td>
                             </tr>

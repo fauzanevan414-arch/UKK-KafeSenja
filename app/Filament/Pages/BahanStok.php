@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\ValidationException;
+use App\Services\SupplierService;
 
 class BahanStok extends Page
 {
@@ -23,6 +24,23 @@ class BahanStok extends Page
     public $fileBahan = null;
 
     public $fileStokDemo = null;
+
+    public function sinkronisasiSupplier(): void
+    {
+        $hasil = app(SupplierService::class)->sinkronisasi();
+
+        $notifikasi = \Filament\Notifications\Notification::make()
+            ->title($hasil['berhasil'] ? 'Sinkronisasi Supplier Berhasil' : 'Sinkronisasi Supplier Gagal')
+            ->body($hasil['pesan']);
+
+        if ($hasil['berhasil']) {
+            $notifikasi->success();
+        } else {
+            $notifikasi->warning();
+        }
+
+        $notifikasi->send();
+    }
 
     public function openImportModal(): void
     {
@@ -224,7 +242,7 @@ class BahanStok extends Page
 
         $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
         $header = array_map(
-            fn ($item) => strtolower(trim($item)),
+            fn($item) => strtolower(trim($item)),
             $header
         );
 
@@ -259,13 +277,13 @@ class BahanStok extends Page
             'bahan' => $bahan,
             'totalBahan' => $semuaBahan->count(),
             'stokAman' => $semuaBahan->filter(
-                fn ($item) => $item->stok > $item->batas_minimum
+                fn($item) => $item->stok > $item->batas_minimum
             )->count(),
             'stokMenipis' => $semuaBahan->filter(
-                fn ($item) => $item->stok > 0 && $item->stok <= $item->batas_minimum
+                fn($item) => $item->stok > 0 && $item->stok <= $item->batas_minimum
             )->count(),
             'stokHabis' => $semuaBahan->filter(
-                fn ($item) => $item->stok <= 0
+                fn($item) => $item->stok <= 0
             )->count(),
         ];
     }
