@@ -1,4 +1,3 @@
-
 import {
   IonButton,
   IonContent,
@@ -16,14 +15,86 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import BottomNav from '../components/BottomNav';
+import { apiRequest } from '../services/api';
 import './Akun.css';
+
+interface Pelanggan {
+  id: number;
+  username: string;
+  phone: string;
+  role: string;
+  wajib_ganti_password: boolean;
+}
 
 const Akun: React.FC = () => {
   const navigate = useNavigate();
 
+  const [user] = useState<Pelanggan | null>(() => {
+  const savedUser = localStorage.getItem('user');
+
+  return savedUser ? JSON.parse(savedUser) as Pelanggan : null;
+});
+
+  const [username, setUsername] = useState(user?.username ?? '');
+  const [phone, setPhone] = useState(user?.phone ?? '');
+  const [loadingProfile, setLoadingProfile] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
+
+  const [loadingLogout, setLoadingLogout] = useState(false);
+
+  const handleLogout = async (): Promise<void> => {
+  const token = localStorage.getItem('token');
+
+  setLoadingLogout(true);
+
+  try {
+    if (token) {
+      await apiRequest('/pelanggan/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Logout API gagal:', error);
+  } finally {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setLoadingLogout(false);
+    navigate('/home', { replace: true });
+  }
+};
+
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const handleUpdateProfile = async (): Promise<void> => {
+  setLoadingProfile(true);
+  setProfileMessage('');
+
+  try {
+    const token = localStorage.getItem('token');
+
+    const response = await apiRequest('/pelanggan/profile', {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ username, phone }),
+    });
+
+    localStorage.setItem('user', JSON.stringify(response.user));
+    setProfileMessage('Profil berhasil diperbarui.');
+  } catch (error) {
+    setProfileMessage(
+      error instanceof Error ? error.message : 'Gagal memperbarui profil.',
+    );
+  } finally {
+    setLoadingProfile(false);
+  }
+};
 
   return (
     <IonPage>
@@ -34,27 +105,45 @@ const Akun: React.FC = () => {
       <IonContent className="akun-content">
         <div className="akun-profile">
           <div className="akun-avatar">👤</div>
-          <h2>Nama Pelanggan</h2>
-          <p>081234567890</p>
-          <span className="akun-role">Pelanggan</span>
+          <h2>{username}</h2>
+          <p>{phone}</p>
+          <span className="akun-role">{user?.role ?? 'pelanggan'}</span>
         </div>
 
         <div className="akun-section">
           <h3>Informasi Profil</h3>
 
-          <IonItem className="akun-input">
-            <IonLabel position="stacked">Nama Lengkap</IonLabel>
-            <IonInput value="Nama Pelanggan" />
-          </IonItem>
+          <div className="akun-info-field">
+  <IonLabel>Nama Lengkap</IonLabel>
+  <IonInput
+    value={username}
+    onIonInput={(e) => setUsername(e.detail.value ?? '')}
+  />
+</div>
 
-          <IonItem className="akun-input">
-            <IonLabel position="stacked">Nomor HP</IonLabel>
-            <IonInput type="tel" value="081234567890" />
-          </IonItem>
+<div className="akun-info-field">
+  <IonLabel>Nomor HP</IonLabel>
+  <IonInput
+    type="tel"
+    value={phone}
+    onIonInput={(e) => setPhone(e.detail.value ?? '')}
+  />
+</div>
 
-          <IonButton expand="block" className="akun-button">
-            Simpan Perubahan
-          </IonButton>
+<IonButton
+  expand="block"
+  className="akun-button"
+  onClick={handleUpdateProfile}
+  disabled={loadingProfile}
+>
+  {loadingProfile ? 'Menyimpan...' : 'Simpan Perubahan'}
+</IonButton>
+
+{profileMessage && (
+  <IonText>
+    <p>{profileMessage}</p>
+  </IonText>
+)}
         </div>
 
         <div className="akun-section">
@@ -117,12 +206,12 @@ const Akun: React.FC = () => {
         </div>
 
         <IonButton
-          expand="block"
-          fill="outline"
-          className="akun-logout"
-          onClick={() => navigate('/')}
-        >
-          Keluar
+        expand="block"
+        fill="outline"
+        className="akun-logout"
+        onClick={handleLogout}
+        disabled={loadingLogout}>
+        {loadingLogout ? 'Sedang Keluar...' : 'Keluar'}
         </IonButton>
 
         <IonText className="akun-footer">

@@ -8,6 +8,7 @@ import Menu from './pages/Menu';
 import Pesanan from './pages/Pesanan';
 import Register from './pages/Register';
 import Riwayat from './pages/Riwayat';
+import ProtectedRoute from './routes/ProtectedRoute';
 
 import '@ionic/react/css/core.css';
 import '@ionic/react/css/normalize.css';
@@ -29,13 +30,46 @@ const App: React.FC = () => (
   <IonApp>
     <IonReactRouter>
       <IonRouterOutlet>
-        <Route path="/akun" element={<Akun />} />
         <Route path="/home" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/pesanan" element={<Pesanan />} />
-        <Route path="/menu" element={<Menu />} />
-        <Route path="/riwayat" element={<Riwayat />} />
-        <Route path="/" element={<Navigate to="/home" replace />} />
+  <Route path="/register" element={<Register />} />
+
+  <Route
+    path="/menu"
+    element={
+      <ProtectedRoute>
+        <Menu />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="/pesanan"
+    element={
+      <ProtectedRoute>
+        <Pesanan />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="/riwayat"
+    element={
+      <ProtectedRoute>
+        <Riwayat />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+    path="/akun"
+    element={
+      <ProtectedRoute>
+        <Akun />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route path="/" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
     </IonReactRouter>
   </IonApp>

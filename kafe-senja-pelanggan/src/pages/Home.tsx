@@ -11,11 +11,57 @@ import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { apiRequest } from '../services/api';
 import './Home.css';
+
+interface LoginResponse {
+  message: string;
+  token: string;
+  user: {
+    id: number;
+    username: string;
+    phone: string;
+    role: string;
+    wajib_ganti_password: boolean;
+  };
+}
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleLogin = async (): Promise<void> => {
+    setLoading(true);
+    setErrorMessage('');
+
+    try {
+      const response = (await apiRequest('/pelanggan/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          phone,
+          password,
+        }),
+      })) as LoginResponse;
+
+      localStorage.setItem('token', response.token);
+      localStorage.setItem('user', JSON.stringify(response.user));
+
+      navigate('/menu');
+    } catch (error) {
+      if (error instanceof Error) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage('Tidak dapat terhubung ke server.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <IonPage>
@@ -42,6 +88,8 @@ const Home: React.FC = () => {
                 labelPlacement="floating"
                 placeholder="Masukkan nomor HP"
                 fill="outline"
+                value={phone}
+                onIonInput={(e) => setPhone(e.detail.value ?? '')}
               />
 
               <div className="password-wrapper">
@@ -52,6 +100,8 @@ const Home: React.FC = () => {
                   labelPlacement="floating"
                   placeholder="Masukkan password"
                   fill="outline"
+                  value={password}
+                  onIonInput={(e) => setPassword(e.detail.value ?? '')}
                 />
 
                 <button
@@ -66,6 +116,12 @@ const Home: React.FC = () => {
                 </button>
               </div>
 
+              {errorMessage && (
+                <IonText color="danger">
+                  <p>{errorMessage}</p>
+                </IonText>
+              )}
+
               <div className="forgot-password">
                 <IonText>
                   <span>Lupa password?</span>
@@ -73,8 +129,13 @@ const Home: React.FC = () => {
                 <p>Hubungi kasir untuk reset password.</p>
               </div>
 
-              <IonButton expand="block" className="login-button">
-                Masuk
+              <IonButton
+                expand="block"
+                className="login-button"
+                onClick={handleLogin}
+                disabled={loading || !phone || !password}
+              >
+                {loading ? 'MEMPROSES...' : 'MASUK'}
               </IonButton>
             </div>
 

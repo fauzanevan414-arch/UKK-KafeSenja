@@ -137,3 +137,40 @@
   font-size: 21px;
   cursor: pointer;
 }
+.akun-info-field {
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #efe6d8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.akun-info-field ion-label {
+  display: block;
+  color: #80543e;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.akun-info-field p {
+  margin: 0;
+  color: #38261e;
+  font-size: 15px;
+  font-weight: 600;
+}
+.akun-info-field ion-input {
+  --color: #38261e;
+  --placeholder-color: #9a7255;
+  --highlight-color-focused: #70452f;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.akun-info-field ion-input::part(native) {
+  color: #38261e;
+  caret-color: #70452f;
+}
+
+.akun-info-field ion-label {
+  color: #80543e !important;
+}
