@@ -163,6 +163,155 @@
             </div>
         @endif
 
+        {{-- Modal Edit Menu --}}
+        {{-- Modal Edit Menu --}}
+        @if ($showEditMenuModal)
+            @teleport('body')
+                <div class="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-black/50 p-4">
+                    <div class="flex h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+
+                        <div class="mb-5 flex items-center justify-between">
+                            <h2 class="text-lg font-bold text-[#38261E]">
+                                Edit Menu
+                            </h2>
+
+                            <button type="button" wire:click="$set('showEditMenuModal', false)"
+                                class="text-xl text-gray-500 hover:text-gray-700">
+                                &times;
+                            </button>
+                        </div>
+
+                        <form wire:submit.prevent="simpanEditMenu"
+                            class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">
+                            {{-- Nama Menu --}}
+                            <div class="mb-4">
+                                <label class="mb-1 block text-sm font-semibold text-gray-700">
+                                    Nama Menu
+                                </label>
+                                <input type="text" wire:model="editNama"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                                @error('editNama')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Kategori --}}
+                            <div class="mb-4">
+                                <label class="mb-1 block text-sm font-semibold text-gray-700">
+                                    Kategori
+                                </label>
+                                <select wire:model="editKategori"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                                    <option value="">Pilih Kategori</option>
+                                    @foreach ($daftarKategori as $kategori)
+                                        <option value="{{ $kategori }}">{{ $kategori }}</option>
+                                    @endforeach
+                                </select>
+                                @error('editKategori')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Harga Jual --}}
+                            <div class="mb-5">
+                                <label class="mb-1 block text-sm font-semibold text-gray-700">
+                                    Harga Jual
+                                </label>
+                                <input type="number" min="1" step="1" wire:model="editHarga"
+                                    class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                                @error('editHarga')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Komposisi Resep --}}
+                            <div class="mb-3 flex items-center justify-between">
+                                <h3 class="font-bold text-[#38261E]">
+                                    Komposisi Resep
+                                </h3>
+
+                                <button type="button" wire:click="tambahBarisResep"
+                                    class="rounded-lg bg-[#70452F] px-3 py-2 text-xs font-semibold text-white hover:bg-[#5B3828]">
+                                    + Tambah Bahan
+                                </button>
+                            </div>
+
+                            @foreach ($editResep as $index => $resep)
+                                <div wire:key="edit-resep-{{ $index }}"
+                                    class="mb-3 rounded-lg border border-gray-200 p-3">
+
+                                    <div class="mb-2 flex items-center justify-between">
+                                        <span class="text-sm font-semibold text-gray-700">
+                                            Bahan {{ $index + 1 }}
+                                        </span>
+
+                                        <button type="button" wire:click="hapusBarisResep({{ $index }})"
+                                            class="text-xs font-semibold text-red-600 hover:text-red-800">
+                                            Hapus
+                                        </button>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div>
+                                            <label class="mb-1 block text-xs text-gray-600">
+                                                Pilih Bahan
+                                            </label>
+
+                                            <select wire:model="editResep.{{ $index }}.bahan_id"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                                <option value="">Pilih Bahan</option>
+                                                @foreach ($daftarBahan as $bahan)
+                                                    <option value="{{ $bahan->id }}">
+                                                        {{ $bahan->nama }} ({{ $bahan->satuan_dasar }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label class="mb-1 block text-xs text-gray-600">
+                                                Takaran
+                                            </label>
+
+                                            <input type="number" min="0.01" step="0.01"
+                                                wire:model="editResep.{{ $index }}.takaran"
+                                                placeholder="Masukkan takaran"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+
+                            @error('editResep')
+                                <p class="mb-3 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+
+                            @error('editResep.*.bahan_id')
+                                <p class="mb-3 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+
+                            @error('editResep.*.takaran')
+                                <p class="mb-3 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
+
+                            {{-- Tombol --}}
+                            <div class="mt-6 flex justify-end gap-2">
+                                <button type="button" wire:click="$set('showEditMenuModal', false)"
+                                    class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">
+                                    Batal
+                                </button>
+
+                                <button type="submit" wire:loading.attr="disabled" wire:target="simpanEditMenu"
+                                    class="rounded-lg bg-[#70452F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#5B3828] disabled:opacity-50">
+                                    Simpan Perubahan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endteleport
+        @endif
+
         {{-- Ringkasan --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
@@ -205,7 +354,8 @@
 
                 <div class="mt-4">
                     <input type="search" wire:model.live.debounce.300ms="search"
-                        placeholder="Cari nama atau kode menu..." class="w-full rounded-lg border-gray-300 sm:max-w-sm">
+                        placeholder="Cari nama atau kode menu..."
+                        class="w-full rounded-lg border-gray-300 sm:max-w-sm">
                 </div>
             </div>
 
@@ -285,6 +435,10 @@
                                 </td>
                                 {{-- Aksi aktif/nonaktif --}}
                                 <td class="px-5 py-4 text-center">
+                                    <button type="button" wire:click="openEditMenuModal({{ $menu->id }})"
+                                        class="mb-2 whitespace-nowrap rounded-lg border border-[#70452F] px-3 py-2 text-xs font-semibold text-[#70452F] hover:bg-[#EFE6D8]">
+                                        Edit
+                                    </button>
                                     @if ($menu->status_menu === 'Aktif')
                                         <button type="button" wire:click="ubahStatusMenu({{ $menu->id }})"
                                             wire:confirm="Yakin ingin menonaktifkan menu {{ $menu->nama }}?"

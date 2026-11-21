@@ -17,6 +17,15 @@ class MenuResep extends Page
     public bool $showImportMenuModal = false;
     public bool $showImportResepModal = false;
 
+    public bool $showEditMenuModal = false;
+
+    public ?int $editMenuId = null;
+    public string $editNama = '';
+    public string $editKategori = '';
+    public $editHarga = '';
+
+    public array $editResep = [];
+
     public $fileMenu = null;
     public $fileKategori = null;
     public $fileResep = null;
@@ -93,6 +102,13 @@ class MenuResep extends Page
             'menuTidakTersedia' => $menuTidakTersedia,
             'daftarMenu' => $daftarMenu,
             'halaman' => $this->halaman,
+
+            'daftarKategori' => Menu::whereNotNull('kategori')
+                ->distinct()
+                ->orderBy('kategori')
+                ->pluck('kategori'),
+
+            'daftarBahan' => Bahan::orderBy('nama')->get(),
         ];
     }
 
@@ -276,6 +292,102 @@ class MenuResep extends Page
         Notification::make()
             ->title('Status menu berhasil diperbarui')
             ->body($menu->nama . ' sekarang ' . $menu->status_menu . '.')
+            ->success()
+            ->send();
+    }
+
+    public function openEditMenuModal(int $menuId): void
+    {
+        $menu = Menu::with('detailReseps')->findOrFail($menuId);
+
+        $this->editMenuId = $menu->id;
+        $this->editNama = $menu->nama;
+        $this->editKategori = $menu->kategori;
+        $this->editHarga = $menu->harga_jual;
+
+        $this->editResep = $menu->detailReseps->map(function ($detail) {
+            return [
+                'id' => $detail->id,
+                'bahan_id' => $detail->bahan_id,
+                'takaran' => $detail->takaran,
+            ];
+        })->toArray();
+
+        $this->showEditMenuModal = true;
+    }
+
+    public function tambahBarisResep(): void
+    {
+        $this->editResep[] = [
+            'id' => null,
+            'bahan_id' => '',
+            'takaran' => '',
+        ];
+    }
+
+    public function hapusBarisResep(int $index): void
+    {
+        unset($this->editResep[$index]);
+
+        $this->editResep = array_values($this->editResep);
+    }
+
+    public function simpanEditMenu(): void
+    {
+        $this->validate([
+            'editNama' => 'required|string|max:255',
+            'editKategori' => 'required|string|max:100',
+            'editHarga' => 'required|numeric|min:1',
+            'editResep' => 'required|array|min:1',
+            'editResep.*.bahan_id' => 'required|exists:bahans,id',
+            'editResep.*.takaran' => 'required|numeric|min:0.01',
+        ]);
+
+        $menu = Menu::findOrFail($this->editMenuId);
+
+        $bahanIds = array_column($this->editResep, 'bahan_id');
+
+        if (count($bahanIds) !== count(array_unique($bahanIds))) {
+            $this->addError('editResep', 'Bahan yang sama tidak boleh dipilih dua kali.');
+            return;
+        }
+
+        foreach ($this->editResep as $resep) {
+            $bahan = Bahan::findOrFail($resep['bahan_id']);
+
+            if (!in_array($bahan->satuan_dasar, ['g', 'ml', 'pcs'], true)) {
+                $this->addError('editResep', 'Satuan bahan tidak valid.');
+                return;
+            }
+        }
+
+        DB::transaction(function () use ($menu) {
+            $menu->update([
+                'nama' => $this->editNama,
+                'kategori' => $this->editKategori,
+                'harga_jual' => $this->editHarga,
+            ]);
+
+            DB::table('detail_reseps')
+                ->where('menu_id', $menu->id)
+                ->delete();
+
+            foreach ($this->editResep as $resep) {
+                DB::table('detail_reseps')->insert([
+                    'menu_id' => $menu->id,
+                    'bahan_id' => $resep['bahan_id'],
+                    'takaran' => $resep['takaran'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        $this->showEditMenuModal = false;
+        $this->reset(['editMenuId', 'editNama', 'editKategori', 'editHarga', 'editResep']);
+
+        Notification::make()
+            ->title('Menu berhasil diperbarui')
             ->success()
             ->send();
     }
