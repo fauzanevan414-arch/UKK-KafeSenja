@@ -41,6 +41,30 @@ class PelangganAuthController extends Controller
         ], 200);
     }
 
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $pelanggan = $request->user();
+
+        if (!Hash::check($request->old_password, $pelanggan->password)) {
+            return response()->json([
+                'message' => 'Password lama tidak sesuai.',
+            ], 422);
+        }
+
+        $pelanggan->update([
+            'password' => $request->new_password,
+        ]);
+
+        return response()->json([
+            'message' => 'Password berhasil diubah.',
+        ], 200);
+    }
+
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

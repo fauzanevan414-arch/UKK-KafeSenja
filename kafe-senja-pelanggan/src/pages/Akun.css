@@ -174,3 +174,28 @@
 .akun-info-field ion-label {
   color: #80543e !important;
 }
+/* Warna teks input password */
+.akun-password-wrapper ion-input {
+  --color: #38261e;
+  --placeholder-color: #9a7255;
+  --highlight-color-focused: #70452f;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.akun-password-wrapper ion-input::part(native) {
+  color: #38261e;
+  -webkit-text-fill-color: #38261e;
+  caret-color: #70452f;
+}
+
+/* Warna label password */
+.akun-password-wrapper ion-label {
+  color: #80543e !important;
+}
+
+/* Warna pesan */
+.akun-section ion-text p {
+  color: #70452f;
+  font-size: 13px;
+}

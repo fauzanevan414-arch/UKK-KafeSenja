@@ -42,6 +42,12 @@ const Akun: React.FC = () => {
 
   const [loadingLogout, setLoadingLogout] = useState(false);
 
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loadingPassword, setLoadingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState('');
+
   const handleLogout = async (): Promise<void> => {
   const token = localStorage.getItem('token');
 
@@ -93,6 +99,45 @@ const Akun: React.FC = () => {
     );
   } finally {
     setLoadingProfile(false);
+  }
+  
+};
+
+const handleUpdatePassword = async (): Promise<void> => {
+  setPasswordMessage('');
+
+  if (newPassword !== confirmPassword) {
+    setPasswordMessage('Konfirmasi password baru tidak sama.');
+    return;
+  }
+
+  setLoadingPassword(true);
+
+  try {
+    const token = localStorage.getItem('token');
+
+    await apiRequest('/pelanggan/password', {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        old_password: oldPassword,
+        new_password: newPassword,
+        new_password_confirmation: confirmPassword,
+      }),
+    });
+
+    setOldPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordMessage('Password berhasil diubah.');
+  } catch (error) {
+    setPasswordMessage(
+      error instanceof Error ? error.message : 'Gagal mengubah password.',
+    );
+  } finally {
+    setLoadingPassword(false);
   }
 };
 
@@ -155,7 +200,7 @@ const Akun: React.FC = () => {
               <IonInput
                 type={showOldPassword ? 'text' : 'password'}
                 placeholder="Masukkan password lama"
-              />
+                value={oldPassword} onIonInput={(e) => setOldPassword(e.detail.value ?? '')}/> 
             </IonItem>
             <button
               type="button"
@@ -171,7 +216,7 @@ const Akun: React.FC = () => {
               <IonLabel position="stacked">Password Baru</IonLabel>
               <IonInput
                 type={showNewPassword ? 'text' : 'password'}
-                placeholder="Masukkan password baru"
+                placeholder="Masukkan password baru" value={newPassword} onIonInput={(e) => setNewPassword(e.detail.value ?? '')}
               />
             </IonItem>
             <button
@@ -188,7 +233,7 @@ const Akun: React.FC = () => {
               <IonLabel position="stacked">Konfirmasi Password</IonLabel>
               <IonInput
                 type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Ulangi password baru"
+                placeholder="Ulangi password baru" value={confirmPassword} onIonInput={(e) => setConfirmPassword(e.detail.value ?? '')}
               />
             </IonItem>
             <button
@@ -200,9 +245,15 @@ const Akun: React.FC = () => {
             </button>
           </div>
 
-          <IonButton expand="block" className="akun-button">
-            Ubah Password
+          <IonButton expand="block" className="akun-button"onClick={handleUpdatePassword} disabled={loadingPassword}> 
+          {loadingPassword ? 'Menyimpan...' : 'Ubah Password'}
           </IonButton>
+
+{passwordMessage && (
+  <IonText>
+    <p>{passwordMessage}</p>
+  </IonText>
+)}
         </div>
 
         <IonButton
