@@ -1,58 +1,191 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KEDAI KOPI SENJA
+### Sistem Manajemen Kedai Kopi — UKK RPL 2026/2027
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. Deskripsi Proyek
 
-## About Laravel
+Kedai Kopi Senja merupakan aplikasi manajemen kedai kopi yang dibuat untuk memenuhi Uji Kompetensi Keahlian (UKK) Rekayasa Perangkat Lunak Tahun 2026/2027.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi memiliki tiga jenis pengguna:
+- **Pelanggan:** melakukan pemesanan melalui aplikasi Android.
+- **Kasir:** mengelola pesanan dan status pesanan.
+- **Manajer:** mengelola menu, bahan baku, resep, stok, dan menerima laporan.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 2. Teknologi yang Digunakan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Backend: Laravel 13
+- Bahasa backend: PHP 8.5
+- Database: MySQL
+- Panel administrasi: Filament 5
+- Halaman Kasir : Laravel (Blade)
+- Aplikasi pelanggan: Ionic React
+- Mobile framework: Capacitor 8
+- API: REST API
+- Version control: Git dan GitHub
 
-## Learning Laravel
+Teknologi dipilih karena saling mendukung dalam pengembangan sistem serta sesuai dengan kebutuhan aplikasi dan teknologi yang telah dipahami selama proses pembelajaran.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 3. Cara Menjalankan Backend
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Persyaratan
+- PHP
+- Composer
+- Node.js dan NPM
+- MySQL
+- Git
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Langkah instalasi
 
-## Agentic Development
+1. Clone repository:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```bash
+   git clone https://github.com/fauzanevan414-arch/UKK-KafeSenja.git
+   ```
 
-```bash
-composer require laravel/boost --dev
+2. Masuk ke folder proyek:
 
-php artisan boost:install
+   ```bash
+   cd UKK-Kafe
+   ```
+
+3. Install dependency:
+
+   ```bash
+   composer install
+   ```
+
+4. Salin file konfigurasi:
+
+   ```bash
+   copy .env.example .env
+   ```
+
+5. Buat application key:
+
+   ```bash
+   php artisan key:generate
+   ```
+
+6. Atur koneksi database MySQL pada file `.env`.
+
+7. Jalankan migrasi:
+
+   ```bash
+   php artisan migrate
+   ```
+
+8. Jalankan seeder jika diperlukan:
+
+   ```bash
+   php artisan db:seed
+   ```
+
+   Pastikan seeder yang diperlukan sudah tersedia dan konfigurasi database sudah benar.
+
+9. Jalankan server:
+
+   ```bash
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
+
+## 4. Cara Menjalankan Aplikasi Android
+
+Aplikasi pelanggan dibuat menggunakan Ionic React dan Capacitor.
+
+File APK tersedia di:
+
+```text
+apk/Kedai-Kopi-Senja.apk
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Langkah penggunaan:
 
-## Contributing
+1. Pastikan MySQL dan server Laravel sudah berjalan.
+2. Pastikan HP dan laptop terhubung ke jaringan Wi-Fi yang sama.
+3. Pastikan alamat API pada konfigurasi aplikasi Android mengarah ke alamat IP laptop yang digunakan.
+4. Instal `Kedai-Kopi-Senja.apk` pada perangkat Android.
+5. Buka aplikasi dan lakukan login atau registrasi pelanggan.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Catatan: alamat IP server harus disesuaikan dengan jaringan yang digunakan. Jangan menggunakan `localhost` sebagai alamat server pada HP.
 
-## Code of Conduct
+## 5. Akun Pengujian
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Role | Username / Nomor HP | Password |
+|---|---|---|
+| Manajer | manajer | Manajer55 |
+| Kasir | kasir | Kasir444 |
+| Pelanggan | 0812345678 | Ujicoba09 |
 
-## Security Vulnerabilities
+## 6. Struktur Dokumentasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```text
+UKK-Kafe/
+├── apk/
+│   └── Kedai-Kopi-Senja.apk
+├── docs/
+│   ├── erd/
+│   │   └── Kedai_Kopi_Senja_ERD.pdf
+│   └── uml/
+│       └── Kedai_Kopi_Senja_Class_Diagram.pdf
+├── kafe-senja-pelanggan/
+└── README.md
+```
 
-## License
+Source code backend berada pada direktori utama Laravel, sedangkan aplikasi pelanggan berada di folder `kafe-senja-pelanggan`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 7. Keputusan Perancangan
+
+- Pengguna Pelanggan, Kasir, dan Manajer menggunakan tabel `users` dengan pembeda role.
+- Aplikasi pelanggan menggunakan REST API untuk berkomunikasi dengan backend.
+- Detail pesanan menyimpan harga jual saat transaksi dibuat.
+- Satuan bahan baku menggunakan satuan dasar gram (g), mililiter (ml), dan pcs.
+- Metode pembayaran yang tersedia adalah Tunai dan QRIS. Sistem mencatat metode pembayaran dan tidak memproses transaksi pembayaran secara langsung.
+
+## 8. Pengujian Sistem
+
+Pengujian dilakukan berdasarkan 14 kriteria penerimaan pada dokumen UKK.
+
+Status setiap pengujian akan diisi berdasarkan hasil pengujian aktual.
+
+| No. | Kriteria Pengujian | Status |
+|---|---|---|
+| 1 | CRUD bahan, menu, dan resep | Lulus |
+| 2 | Stok masuk dan batas minimum | Lulus |
+| 3 | Pemesanan dan pengurangan stok | Lulus |
+| 4 | Pemeriksaan kekurangan stok | Lulus |
+| 5 | Status menu otomatis Habis | Lulus |
+| 6 | Perubahan status dan pembatalan pesanan | Lulus |
+| 7 | Perhitungan struk dan harga historis | Lulus |
+| 8 | Perhitungan HPP dan margin | Lulus |
+| 9 | Laporan dan pembatasan akses role | Lulus |
+| 10 | Import dan penyesuaian data CSV | Lulus |
+| 11 | Integrasi Supplier dan fallback harga | Lulus |
+| 12 | Registrasi dan autentikasi pelanggan | Lulus |
+| 13 | Pemesanan pelanggan melalui APK | Lulus |
+| 14 | Riwayat status dan struk pelanggan | Lulus |
+
+## 9. Keterbatasan Sistem
+
+Butir 3: Menu Nonaktif dan menu tanpa resep tidak ditampilkan kepada pelanggan, sehingga penolakan pemesanan secara langsung tidak dapat diuji.
+
+## 10. Referensi
+# A. Dokumentasi dan Referensi
+
+- Filament Documentation: https://filamentphp.com/docs
+- Ionic Documentation: https://ionicframework.com/docs
+- Capacitor Documentation: https://capacitorjs.com/docs
+- Dokumen kebutuhan UKK RPL 2026/2027 Varian C (Kafe).
+
+# B. Bantuan Kecerdasan Buatan (AI)
+
+Nama AI: **ChatGPT (OpenAI).**
+Sumber: **https://chatgpt.com**
+
+# Bagian yang dibantu:
+
+- Memahami konsep dan alur pengembangan aplikasi Laravel dan Ionic React.
+- Membantu menjelaskan kode, konfigurasi, dan hubungan database.
+- Membantu menganalisis serta mencari solusi terhadap error selama pengembangan.
+- Membantu menyusun dokumentasi proyek, README, dan persiapan pengujian.
+
+# Hasil dan perubahan:
+Saran dan penjelasan dari AI digunakan sebagai bahan pembelajaran dan referensi. Kode serta konfigurasi disesuaikan dengan kebutuhan proyek, diperiksa kembali, dan diuji oleh pengembang. Keputusan akhir mengenai implementasi dan hasil pengujian dilakukan oleh pengembang.
