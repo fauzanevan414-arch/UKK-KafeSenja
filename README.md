@@ -168,24 +168,24 @@ Status setiap pengujian akan diisi berdasarkan hasil pengujian aktual.
 Butir 3: Menu Nonaktif dan menu tanpa resep tidak ditampilkan kepada pelanggan, sehingga penolakan pemesanan secara langsung tidak dapat diuji.
 
 ## 10. Referensi
-# A. Dokumentasi dan Referensi
+## A. Dokumentasi dan Referensi
 
 - Filament Documentation: https://filamentphp.com/docs
 - Ionic Documentation: https://ionicframework.com/docs
 - Capacitor Documentation: https://capacitorjs.com/docs
 - Dokumen kebutuhan UKK RPL 2026/2027 Varian C (Kafe).
 
-# B. Bantuan Kecerdasan Buatan (AI)
+## B. Bantuan Kecerdasan Buatan (AI)
 
 Nama AI: **ChatGPT (OpenAI).**
 Sumber: **https://chatgpt.com**
 
-# Bagian yang dibantu:
+## Bagian yang dibantu:
 
 - Memahami konsep dan alur pengembangan aplikasi Laravel dan Ionic React.
 - Membantu menjelaskan kode, konfigurasi, dan hubungan database.
 - Membantu menganalisis serta mencari solusi terhadap error selama pengembangan.
 - Membantu menyusun dokumentasi proyek, README, dan persiapan pengujian.
 
-# Hasil dan perubahan:
+## Hasil dan perubahan:
 Saran dan penjelasan dari AI digunakan sebagai bahan pembelajaran dan referensi. Kode serta konfigurasi disesuaikan dengan kebutuhan proyek, diperiksa kembali, dan diuji oleh pengembang. Keputusan akhir mengenai implementasi dan hasil pengujian dilakukan oleh pengembang.
