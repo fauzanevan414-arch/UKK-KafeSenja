@@ -167,3 +167,72 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+/* Modal Detail Struk */
+ion-modal {
+  --width: 92%;
+  --max-width: 420px;
+  --height: 85%;
+  --border-radius: 20px;
+  --background: #faf8f4;
+}
+
+ion-modal ion-content {
+  --background: #faf8f4;
+}
+
+.struk-container {
+  background: #faf8f4;
+  color: #38261e;
+  padding: 22px 18px;
+}
+
+.struk-container h2 {
+  color: #38261e;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 5px 0 8px;
+}
+
+.struk-container > p:first-of-type {
+  color: #9a7255;
+  margin-bottom: 25px;
+}
+
+.struk-container p {
+  color: #70452f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.struk-container hr {
+  border: none;
+  border-top: 1px dashed #cdb9a8;
+  margin: 18px 0;
+}
+
+.struk-container h3 {
+  color: #38261e;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.struk-container > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.struk-container > div p {
+  margin: 5px 0;
+}
+
+.struk-container h2:last-of-type {
+  background: #70452f;
+  color: white;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 19px;
+  margin-top: 20px;
+}

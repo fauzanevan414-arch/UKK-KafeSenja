@@ -2,49 +2,60 @@ import {
   IonContent,
   IonPage,
   IonIcon,
+  IonSpinner,
+  IonModal,
+  IonButton,
 } from '@ionic/react';
 import {
   timeOutline,
   receiptOutline,
-  chevronForwardOutline,
 } from 'ionicons/icons';
+import { useEffect, useState } from 'react';
 
 import BottomNav from '../components/BottomNav';
+import { apiRequest } from '../services/api';
 import './Riwayat.css';
 
 const Riwayat: React.FC = () => {
-  const orders = [
-    {
-      id: 'PS-001',
-      date: '16 November 2026, 09:30',
-      table: 'Meja 03',
-      items: 'Kopi Susu Senja (2), Croissant (1)',
-      total: 54500,
-      payment: 'QRIS',
-      status: 'Selesai',
-    },
-    {
-      id: 'PS-002',
-      date: '16 November 2026, 10:15',
-      table: 'Meja 05',
-      items: 'Matcha Latte (1), Americano (1)',
-      total: 42500,
-      payment: 'Tunai',
-      status: 'Diproses',
-    },
-    {
-      id: 'PS-003',
-      date: '15 November 2026, 14:20',
-      table: 'Meja 02',
-      items: 'Chocolate Latte (1)',
-      total: 23000,
-      payment: 'QRIS',
-      status: 'Menunggu',
-    },
-  ];
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchRiwayat = async () => {
+      try {
+        const response = await apiRequest('/pelanggan/pesanan');
+        setOrders(response.pesanan || []);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Gagal mengambil riwayat pesanan.'
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRiwayat();
+  }, []);
 
   const formatRupiah = (value: number) =>
-    `Rp ${value.toLocaleString('id-ID')}`;
+    `Rp ${Number(value).toLocaleString('id-ID')}`;
+
+  const formatTanggal = (tanggal: string) =>
+    new Date(tanggal).toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+  const totalSelesai = orders.filter(
+    (item) => item.status === 'Selesai'
+  ).length;
 
   return (
     <IonPage>
@@ -66,56 +77,147 @@ const Riwayat: React.FC = () => {
             </div>
             <div>
               <span>Pesanan Selesai</span>
-              <h2>
-                {orders.filter((item) => item.status === 'Selesai').length}
-              </h2>
+              <h2>{totalSelesai}</h2>
             </div>
           </div>
 
           <section className="riwayat-list">
             <h3>Riwayat Transaksi</h3>
 
-            {orders.map((order) => (
+            {loading && (
+              <div style={{ textAlign: 'center', padding: 30 }}>
+                <IonSpinner />
+                <p>Memuat riwayat pesanan...</p>
+              </div>
+            )}
+
+            {!loading && error && (
+              <p style={{ textAlign: 'center', color: 'red' }}>
+                {error}
+              </p>
+            )}
+
+            {!loading && !error && orders.length === 0 && (
+              <p style={{ textAlign: 'center', padding: 20 }}>
+                Belum ada riwayat pesanan.
+              </p>
+            )}
+
+            {!loading && !error && orders.map((order) => (
               <div className="riwayat-card" key={order.id}>
                 <div className="riwayat-card-header">
                   <div>
                     <span className="order-label">Nomor Pesanan</span>
-                    <h4>{order.id}</h4>
+                    <h4>PS-{String(order.id).padStart(4, '0')}</h4>
                   </div>
 
-                  <span className={`order-status ${order.status.toLowerCase()}`}>
+                  <span className={`order-status ${String(order.status).toLowerCase()}`}>
                     {order.status}
                   </span>
                 </div>
 
                 <div className="order-date">
                   <IonIcon icon={timeOutline} />
-                  <span>{order.date}</span>
+                  <span>{formatTanggal(order.dibuat_pada)}</span>
                 </div>
 
                 <div className="order-description">
-                  <p>{order.items}</p>
-                  <span>{order.table} · {order.payment}</span>
+                  {order.detail_pesanans?.map((detail: any) => (
+                    <p key={detail.id}>
+                      {detail.menu?.nama || 'Menu'} ({detail.jumlah_porsi})
+                    </p>
+                  ))}
+                  <span>
+                    Meja {order.nomor_meja} · {order.metode_bayar}
+                  </span>
                 </div>
 
-                <div className="riwayat-card-footer">
-                  <div>
-                    <span>Total Pembayaran</span>
-                    <strong>{formatRupiah(order.total)}</strong>
-                  </div>
-
-                  <button className="detail-button">
-                    Detail
-                    <IonIcon icon={chevronForwardOutline} />
-                  </button>
-                </div>
-              </div>
+        <div className="riwayat-card-footer">
+          <div>
+            <span>Total Pembayaran</span>
+            <strong>{formatRupiah(order.total)}</strong>
+            </div>
+              <button className="detail-button" onClick={() => setSelectedOrder(order)}>Detail</button>
+          </div>
+        </div>
             ))}
           </section>
+          <IonModal
+  isOpen={selectedOrder !== null}
+  onDidDismiss={() => setSelectedOrder(null)}
+>
+  <IonContent className="ion-padding">
+    {selectedOrder && (
+      <div className="struk-container">
+        <h2>Detail Pesanan</h2>
+        <p>Kedai Kopi Senja</p>
 
+        <hr />
+
+        <p>
+          <strong>Nomor Pesanan:</strong>{' '}
+          PS-{String(selectedOrder.id).padStart(4, '0')}
+        </p>
+
+        <p>
+          <strong>Tanggal:</strong>{' '}
+          {formatTanggal(selectedOrder.dibuat_pada)}
+        </p>
+
+        <p>
+          <strong>Meja:</strong> {selectedOrder.nomor_meja}
+        </p>
+
+        <p>
+          <strong>Pembayaran:</strong> {selectedOrder.metode_bayar}
+        </p>
+
+        <p>
+          <strong>Status:</strong> {selectedOrder.status}
+        </p>
+
+        <hr />
+
+        <h3>Daftar Menu</h3>
+
+        {selectedOrder.detail_pesanans?.map((detail: any) => (
+          <div key={detail.id}>
+            <p>
+              {detail.menu?.nama || 'Menu'} x {detail.jumlah_porsi}
+            </p>
+            <p>
+              {formatRupiah(
+                Number(detail.harga_jual_saat_pesan) *
+                Number(detail.jumlah_porsi)
+              )}
+            </p>
+          </div>
+        ))}
+
+        <hr />
+
+        <p>Subtotal: {formatRupiah(selectedOrder.subtotal)}</p>
+        <p>Biaya layanan 5%: {formatRupiah(selectedOrder.service_charge)}</p>
+        <p>Pajak 10%: {formatRupiah(selectedOrder.pajak)}</p>
+
+        <h2>
+          Total: {formatRupiah(selectedOrder.total)}
+        </h2>
+
+        <IonButton
+          expand="block"
+          onClick={() => setSelectedOrder(null)}
+        >
+          Tutup
+        </IonButton>
+      </div>
+    )}
+  </IonContent>
+</IonModal>
         </div>
       </IonContent>
-       <BottomNav />
+
+      <BottomNav />
     </IonPage>
   );
 };
