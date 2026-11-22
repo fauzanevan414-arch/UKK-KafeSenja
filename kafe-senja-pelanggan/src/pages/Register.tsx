@@ -5,17 +5,83 @@ import {
   IonIcon,
   IonInput,
   IonPage,
+  IonText,
+  IonSpinner,
 } from '@ionic/react';
 import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { apiRequest } from '../services/api';
 import './Register.css';
 
 const Register: React.FC = () => {
   const navigate = useNavigate();
+
+  const [username, setUsername] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const handleRegister = async () => {
+    setError('');
+    setSuccess('');
+
+    if (!username.trim() || !phone || !password || !confirmPassword) {
+      setError('Semua kolom wajib diisi.');
+      return;
+    }
+
+    if (!/^[0-9]{10,20}$/.test(phone)) {
+      setError('Nomor HP harus berupa angka minimal 10 digit.');
+      return;
+    }
+
+    if (password.length < 8) {
+      setError('Password minimal 8 karakter.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Konfirmasi password tidak cocok.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await apiRequest('/pelanggan/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: username.trim(),
+          phone,
+          password,
+          password_confirmation: confirmPassword,
+        }),
+      });
+
+      setSuccess(response.message || 'Registrasi berhasil.');
+
+      setTimeout(() => {
+        navigate('/');
+      }, 1200);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Registrasi gagal. Silakan coba lagi.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <IonPage>
@@ -42,6 +108,8 @@ const Register: React.FC = () => {
                 labelPlacement="floating"
                 placeholder="Masukkan nama lengkap"
                 fill="outline"
+                value={username}
+                onIonInput={(e) => setUsername(e.detail.value || '')}
               />
 
               <IonInput
@@ -51,6 +119,10 @@ const Register: React.FC = () => {
                 labelPlacement="floating"
                 placeholder="Masukkan nomor HP"
                 fill="outline"
+                value={phone}
+                onIonInput={(e) =>
+                  setPhone((e.detail.value || '').replace(/\D/g, ''))
+                }
               />
 
               <div className="register-password-wrapper">
@@ -61,6 +133,8 @@ const Register: React.FC = () => {
                   labelPlacement="floating"
                   placeholder="Masukkan password"
                   fill="outline"
+                  value={password}
+                  onIonInput={(e) => setPassword(e.detail.value || '')}
                 />
 
                 <button
@@ -81,20 +155,47 @@ const Register: React.FC = () => {
                   labelPlacement="floating"
                   placeholder="Ulangi password"
                   fill="outline"
+                  value={confirmPassword}
+                  onIonInput={(e) =>
+                    setConfirmPassword(e.detail.value || '')
+                  }
                 />
 
                 <button
                   type="button"
                   className="register-password-toggle"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
                   aria-label="Tampilkan atau sembunyikan konfirmasi password"
                 >
-                  <IonIcon icon={showConfirmPassword ? eyeOffOutline : eyeOutline} />
+                  <IonIcon
+                    icon={
+                      showConfirmPassword ? eyeOffOutline : eyeOutline
+                    }
+                  />
                 </button>
               </div>
 
-              <IonButton expand="block" className="register-button">
-                Daftar Sekarang
+              {error && (
+                <IonText color="danger">
+                  <p>{error}</p>
+                </IonText>
+              )}
+
+              {success && (
+                <IonText color="success">
+                  <p>{success}</p>
+                </IonText>
+              )}
+
+              <IonButton
+                expand="block"
+                className="register-button"
+                onClick={handleRegister}
+                disabled={loading}
+              >
+                {loading ? <IonSpinner name="crescent" /> : 'Daftar Sekarang'}
               </IonButton>
             </div>
 

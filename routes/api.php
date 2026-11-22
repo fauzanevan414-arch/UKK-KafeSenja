@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PelangganAuthController;
 use App\Http\Controllers\Api\PelangganPesananController;
 
+Route::post('/pelanggan/register', [PelangganAuthController::class, 'register']);
 Route::post('/pelanggan/login', [PelangganAuthController::class, 'login']);
 Route::get('/pelanggan/menu', function () {
     return response()->json(
