@@ -5,12 +5,10 @@ import {
   IonSpinner,
   IonModal,
   IonButton,
+  useIonViewWillEnter,
 } from '@ionic/react';
-import {
-  timeOutline,
-  receiptOutline,
-} from 'ionicons/icons';
-import { useEffect, useState } from 'react';
+import { timeOutline, receiptOutline } from 'ionicons/icons';
+import { useState } from 'react';
 
 import BottomNav from '../components/BottomNav';
 import { apiRequest } from '../services/api';
@@ -22,24 +20,27 @@ const Riwayat: React.FC = () => {
   const [error, setError] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
 
-  useEffect(() => {
-    const fetchRiwayat = async () => {
-      try {
-        const response = await apiRequest('/pelanggan/pesanan');
-        setOrders(response.pesanan || []);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Gagal mengambil riwayat pesanan.'
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+  useIonViewWillEnter(() => {
+  const fetchRiwayat = async () => {
+    setLoading(true);
+    setError('');
 
-    fetchRiwayat();
-  }, []);
+    try {
+      const response = await apiRequest('/pelanggan/pesanan');
+      setOrders(response.pesanan || []);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal mengambil riwayat pesanan.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchRiwayat();
+});
 
   const formatRupiah = (value: number) =>
     `Rp ${Number(value).toLocaleString('id-ID')}`;
