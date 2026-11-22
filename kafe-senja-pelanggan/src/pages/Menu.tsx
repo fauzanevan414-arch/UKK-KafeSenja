@@ -11,8 +11,10 @@ import {
   searchOutline,
 } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import BottomNav from '../components/BottomNav';
+import { useCart } from '../context/useCart';
 import { apiRequest } from '../services/api';
 import './Menu.css';
 
@@ -25,6 +27,20 @@ interface MenuItem {
 }
 
 const Menu: React.FC = () => {
+
+  const navigate = useNavigate();
+  const { addToCart, totalItems } = useCart();
+
+  const handleAddToCart = (item: MenuItem) => {
+  addToCart({
+    id: item.id,
+    kode: item.kode,
+    nama: item.nama,
+    kategori: item.kategori,
+    harga_jual: Number(item.harga_jual),
+  });
+  alert(`${item.nama} berhasil ditambahkan ke keranjang!`);
+};
   const [menus, setMenus] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -150,11 +166,8 @@ const Menu: React.FC = () => {
                       </p>
 
                       <IonButton
-                        expand="block"
-                        className="add-menu-button"
-                        disabled
-                      >
-                        + Tambah
+                      expand="block" className="add-menu-button" onClick={() => handleAddToCart(item)}>
+                      + Tambah
                       </IonButton>
                     </div>
                   </div>
@@ -173,8 +186,8 @@ const Menu: React.FC = () => {
               <span>Keranjang Pesanan</span>
             </div>
 
-            <IonButton className="cart-button" disabled>
-              Lihat Pesanan
+            <IonButton className="cart-button" onClick={() => navigate('/pesanan')}>
+              Lihat Pesanan ({totalItems})
             </IonButton>
           </div>
 

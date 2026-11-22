@@ -2,6 +2,7 @@ import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { Navigate, Route } from 'react-router-dom';
 
+import { CartProvider } from './context/CartContext';
 import Akun from './pages/Akun';
 import Home from './pages/Home';
 import Menu from './pages/Menu';
@@ -28,6 +29,7 @@ setupIonicReact();
 
 const App: React.FC = () => (
   <IonApp>
+  <CartProvider>
     <IonReactRouter>
       <IonRouterOutlet>
         <Route path="/home" element={<Home />} />
@@ -71,7 +73,8 @@ const App: React.FC = () => (
 
   <Route path="/" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
-    </IonReactRouter>
+     </IonReactRouter>
+    </CartProvider>
   </IonApp>
 );
 
