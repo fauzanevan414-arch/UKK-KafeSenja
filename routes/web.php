@@ -62,6 +62,10 @@ Route::prefix('kasir')
             ->name('pesanan.status');
 
         // RESET PASSWORD LAMA
-        Route::view('/reset-password', 'kasir.reset-password')
-            ->name('reset-password');
+        Route::get('/reset-password', function () {
+            return view('kasir.reset-password');
+        })->name('reset-password');
+
+        Route::post('/reset-password', [KasirController::class, 'resetPasswordPelanggan'])
+            ->name('reset-password.proses');
     });

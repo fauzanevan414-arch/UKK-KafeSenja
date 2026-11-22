@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Menu;
 use App\Models\Bahan;
 use App\Models\Pesanan;
@@ -396,5 +397,39 @@ class KasirController extends Controller
         return redirect()
             ->route('kasir.pesanan.detail', $id)
             ->with('success', 'Status pesanan berhasil diperbarui.');
+    }
+
+    public function resetPasswordPelanggan(Request $request)
+    {
+        $validated = $request->validate([
+            'phone' => ['required', 'string'],
+            'temporary_password' => ['required', 'string', 'min:8'],
+        ], [
+            'phone.required' => 'Nomor HP wajib diisi.',
+            'temporary_password.required' => 'Password sementara wajib diisi.',
+            'temporary_password.min' => 'Password sementara minimal 8 karakter.',
+        ]);
+
+        $pelanggan = User::where('role', 'pelanggan')
+            ->where('phone', $validated['phone'])
+            ->first();
+
+        if (!$pelanggan) {
+            return back()
+                ->withErrors(['phone' => 'Akun pelanggan tidak ditemukan.'])
+                ->withInput();
+        }
+
+        $pelanggan->update([
+            'password' => $validated['temporary_password'],
+            'wajib_ganti_password' => true,
+        ]);
+
+        $pelanggan->tokens()->delete();
+
+        return back()->with(
+            'success',
+            'Password berhasil direset. Berikan password sementara kepada pelanggan.'
+        );
     }
 }
