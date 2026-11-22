@@ -4,6 +4,7 @@ import { Navigate, Route } from 'react-router-dom';
 
 import { CartProvider } from './context/CartContext';
 import Akun from './pages/Akun';
+import GantiPassword from './pages/GantiPassword';
 import Home from './pages/Home';
 import Menu from './pages/Menu';
 import Pesanan from './pages/Pesanan';
@@ -21,7 +22,6 @@ import '@ionic/react/css/text-alignment.css';
 import '@ionic/react/css/text-transformation.css';
 import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/display.css';
-import '@ionic/react/css/palettes/dark.system.css';
 
 import './theme/variables.css';
 
@@ -34,6 +34,15 @@ const App: React.FC = () => (
       <IonRouterOutlet>
         <Route path="/home" element={<Home />} />
   <Route path="/register" element={<Register />} />
+
+  <Route
+  path="/ganti-password"
+  element={
+    <ProtectedRoute>
+      <GantiPassword />
+    </ProtectedRoute>
+  }
+/>
 
   <Route
     path="/menu"

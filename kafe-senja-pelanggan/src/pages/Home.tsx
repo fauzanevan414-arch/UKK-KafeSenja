@@ -51,7 +51,11 @@ const Home: React.FC = () => {
       localStorage.setItem('token', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
 
+      if (response.user.wajib_ganti_password) {
+      navigate('/ganti-password');
+      } else {
       navigate('/menu');
+      }
     } catch (error) {
       if (error instanceof Error) {
         setErrorMessage(error.message);
