@@ -233,3 +233,17 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.menu-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.menu-search input::placeholder {
+  color: #999;
+}
