@@ -123,9 +123,9 @@ UKK-Kafe/
 │   └── Kedai-Kopi-Senja.apk
 ├── docs/
 │   ├── erd/
-│   │   └── Kedai_Kopi_Senja_ERD.pdf
+│   │   └── ERD_Kedai_Kopi_Senja.jpg
 │   └── uml/
-│       └── Kedai_Kopi_Senja_Class_Diagram.pdf
+│       └── Class_Diagram_Kedai_Kopi_Senja.jpg
 ├── kafe-senja-pelanggan/
 └── README.md
 ```
